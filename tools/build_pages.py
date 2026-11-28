@@ -68,13 +68,14 @@ LAYOUT = """<!doctype html>
   <div class="container">
     <div class="footer-grid">
       <div class="footer-brand"><img src="assets/img/logo-white.svg" alt="NS Strong Clothing Co." width="181" height="56">
-        <p>Apparel built for the people who make Nova Scotia strong. Designed in Nova Scotia, printed in Canada.</p></div>
+        <p>Apparel built for the people who make Nova Scotia strong. Designed in Nova Scotia, printed in Canada.</p>
+        <p>Lower Sackville, Nova Scotia, Canada</p></div>
       <div><h2>Shop</h2><ul><li><a href="shop.html">All products</a></li><li><a href="shop.html?category=Tees">Tees</a></li><li><a href="shop.html?category=Hoodies">Hoodies</a></li><li><a href="cart.html">Cart</a></li></ul></div>
       <div><h2>Help</h2><ul><li><a href="shipping-returns.html">Shipping &amp; Returns</a></li><li><a href="faq.html">FAQ</a></li><li><a href="contact.html">Contact</a></li></ul></div>
       <div><h2>Company</h2><ul><li><a href="about.html">About</a></li><li><a href="terms.html">Terms of Sale</a></li><li><a href="privacy.html">Privacy Policy</a></li></ul></div>
       <div><h2>Follow</h2><ul id="social-links"></ul></div>
     </div>
-    <div class="footer-bottom"><span>&copy; <span id="year">{year}</span> NS Strong Clothing Company. Nova Scotia, Canada.</span><span>All prices in Canadian dollars (CAD).</span></div>
+    <div class="footer-bottom"><span>&copy; <span id="year">{year}</span> NS Strong Clothing Company. Lower Sackville, Nova Scotia, Canada.</span><span>All prices in Canadian dollars (CAD).</span></div>
   </div>
 </footer>
 <div class="drawer-backdrop" data-close-cart></div>
@@ -101,7 +102,7 @@ ORG_LD = {"@type": "OnlineStore", "@id": ORG_ID, "name": "NS Strong Clothing Com
           "url": SITE + "/", "logo": SITE + "/icon-512.png", "image": SITE + "/assets/img/og-image.jpg",
           "description": "Online Nova Scotia apparel brand: tees, hoodies, crewnecks, hats and gifts designed in Nova Scotia and printed in Canada.",
           "email": "hello@nsstrongclothing.ca", "areaServed": {"@type": "Country", "name": "Canada"},
-          "address": {"@type": "PostalAddress", "addressRegion": "NS", "addressCountry": "CA"},
+          "address": {"@type": "PostalAddress", "addressLocality": "Lower Sackville", "addressRegion": "NS", "addressCountry": "CA"},
           "contactPoint": {"@type": "ContactPoint", "contactType": "customer service", "email": "hello@nsstrongclothing.ca",
                            "areaServed": "CA", "availableLanguage": "en"}}
 WEBSITE_LD = {"@type": "WebSite", "@id": SITE + "/#website", "name": "NS Strong Clothing Co.", "url": SITE + "/",

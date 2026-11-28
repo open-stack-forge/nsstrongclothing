@@ -420,7 +420,7 @@ async function sendOrderConfirmation(env, session) {
   const text = `Hi ${first},\n\nThank you for your order with NS Strong Clothing Co.\n\nOrder number: ${ref}\n\n${itemLines.join("\n")}\n` +
     `Shipping: ${cad(shipping)}\n` + (tax ? `Tax: ${cad(tax)}\n` : "") + `Total: ${cad(total)} CAD\n` +
     testNote +
-    `\nWe'll email you tracking information when your order ships.\n\nQuestions? Just reply to this email or write to hello@nsstrongclothing.ca.\n\nThanks for supporting NS Strong!\nNS Strong Clothing Co.\nhttps://nsstrongclothing.ca`;
+    `\nWe'll email you tracking information when your order ships.\n\nQuestions? Just reply to this email or write to hello@nsstrongclothing.ca.\n\nThanks for supporting NS Strong!\nNS Strong Clothing Co.\nLower Sackville, Nova Scotia, Canada\nhttps://nsstrongclothing.ca`;
   const rows = items.map((x) => `<tr><td style="padding:6px 0">${esc(String(x.quantity))} × ${esc(x.name)}</td><td style="padding:6px 0;text-align:right">${esc(cad(x.amount))}</td></tr>`).join("");
   const html = `<div style="font-family:Inter,Arial,sans-serif;color:#0b2545;max-width:560px">
 <h2 style="font-family:'Barlow Condensed',Arial,sans-serif;letter-spacing:.5px">Thank you for your order</h2>
@@ -434,7 +434,7 @@ ${tax ? `<tr><td style="padding:6px 0;color:#5b6b7b">Tax</td><td style="padding:
 ${session.livemode === false ? "<p><em>This was a test (sandbox) order. No real payment was captured.</em></p>" : ""}
 <p>We'll email you tracking information when your order ships.</p>
 <p>Questions? Just reply to this email or write to <a href="mailto:hello@nsstrongclothing.ca">hello@nsstrongclothing.ca</a>.</p>
-<p>Thanks for supporting NS Strong!<br>NS Strong Clothing Co.</p></div>`;
+<p>Thanks for supporting NS Strong!<br>NS Strong Clothing Co.<br>Lower Sackville, Nova Scotia, Canada</p></div>`;
   return sendEmail(env, { to, subject, text, html });
 }
 
@@ -448,7 +448,7 @@ async function sendShippingEmail(env, order, shipment) {
   const text = `Hi ${first},\n\nGood news: your NS Strong Clothing order has shipped.\n\n${items.join("\n")}\n\n` +
     `Carrier: ${shipment.carrier || ""} ${shipment.service || ""}\nTracking number: ${shipment.tracking_number || ""}\n` +
     (track ? `Track it: ${track}\n` : "") +
-    `\nQuestions? Just reply to this email or write to hello@nsstrongclothing.ca.\n\nThanks for supporting NS Strong!\nNS Strong Clothing Co.\nhttps://nsstrongclothing.ca`;
+    `\nQuestions? Just reply to this email or write to hello@nsstrongclothing.ca.\n\nThanks for supporting NS Strong!\nNS Strong Clothing Co.\nLower Sackville, Nova Scotia, Canada\nhttps://nsstrongclothing.ca`;
   const html = `<div style="font-family:Inter,Arial,sans-serif;color:#0b2545;max-width:560px">
 <h2 style="font-family:'Barlow Condensed',Arial,sans-serif;letter-spacing:.5px">Your order is on its way</h2>
 <p>Hi ${esc(first)},</p><p>Good news: your NS Strong Clothing order has shipped.</p>
@@ -456,7 +456,7 @@ async function sendShippingEmail(env, order, shipment) {
 <p><strong>Carrier:</strong> ${esc(shipment.carrier)} ${esc(shipment.service)}<br><strong>Tracking number:</strong> ${esc(shipment.tracking_number)}</p>
 ${track ? `<p><a href="${esc(track)}" style="background:#c8102e;color:#fff;padding:10px 16px;text-decoration:none;border-radius:4px">Track your package</a></p>` : ""}
 <p>Questions? Just reply to this email or write to <a href="mailto:hello@nsstrongclothing.ca">hello@nsstrongclothing.ca</a>.</p>
-<p>Thanks for supporting NS Strong!<br>NS Strong Clothing Co.</p></div>`;
+<p>Thanks for supporting NS Strong!<br>NS Strong Clothing Co.<br>Lower Sackville, Nova Scotia, Canada</p></div>`;
   return sendEmail(env, { to, subject, text, html });
 }
 
