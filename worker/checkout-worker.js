@@ -37,6 +37,62 @@ const STICKER_SHIPPING_CENTS = 899;       // sticker-only carts (covers Printful
 // $8.99 covers the worst case below $100, including Stripe's 2.9% on the shipping line.
 const PRINTFUL_API = "https://api.printful.com";
 const STRIPE_TOLERANCE_SECONDS = 300;
+// Old product URLs and saved carts. Same map as assets/js/store.js.
+const LEGACY_IDS = { "bluenose-tee": "schooner-strong-tee", "saltire-hoodie": "salt-water-strong-hoodie" };
+
+function canonId(id) {
+  return Object.prototype.hasOwnProperty.call(LEGACY_IDS, id) ? LEGACY_IDS[id] : id;
+}
+
+/** Validate and merge cart lines. Prices are not read from the client. */
+export function parseCartItems(items) {
+  if (!Array.isArray(items) || items.length === 0 || items.length > 40) return { error: "Empty cart" };
+  const merged = new Map();
+  for (const it of items) {
+    if (!it || typeof it !== "object") return { error: "Invalid item" };
+    const id = canonId(typeof it.id === "string" ? it.id.trim() : "");
+    const colour = typeof it.colour === "string" ? it.colour.trim() : "";
+    const size = typeof it.size === "string" ? it.size.trim() : "";
+    if (!/^[a-z0-9-]{1,80}$/.test(id)) return { error: "Invalid item" };
+    // "|" is the fulfilment metadata delimiter. Control characters are rejected too.
+    if (!colour || colour.length > 80 || /[|\u0000-\u001f]/.test(colour)) return { error: "Invalid item" };
+    if (!size || size.length > 40 || /[|\u0000-\u001f]/.test(size)) return { error: "Invalid item" };
+    const qty = Number(it.qty);
+    if (!Number.isInteger(qty) || qty < 1 || qty > 99) return { error: "Invalid item" };
+    const key = `${id}\n${colour}\n${size}`;
+    const prev = merged.get(key);
+    if (prev) prev.qty = Math.min(99, prev.qty + qty);
+    else merged.set(key, { id, colour, size, qty });
+  }
+  const clean = [...merged.values()];
+  if (!clean.length || clean.length > 40) return { error: "Empty cart" };
+  return { items: clean };
+}
+
+/**
+ * Re-price a cleaned cart from the catalogue. Shipping rules match the storefront:
+ * free at $100+, otherwise $8.99 for sticker-only carts and $12 otherwise.
+ */
+export function priceCart(items, catalog) {
+  if (!Array.isArray(catalog)) return { error: "Catalog unavailable" };
+  const lines = [];
+  let subtotal = 0;
+  for (const it of items) {
+    const p = catalog.find((x) => x && x.id === it.id);
+    if (!p || !p.inStock || !Number.isFinite(Number(p.price)) || Number(p.price) <= 0) return { error: `Unavailable: ${it.id}` };
+    const colours = Array.isArray(p.colours) ? p.colours : [];
+    const col = colours.find((c) => c && c.name === it.colour);
+    const sizes = (col && col.sizes) || p.sizes || [];
+    if (!col || !Array.isArray(sizes) || !sizes.includes(it.size)) return { error: `Bad variant: ${it.id}` };
+    const cents = Math.round(Number(p.price) * 100);
+    if (!Number.isInteger(cents) || cents <= 0) return { error: `Unavailable: ${it.id}` };
+    subtotal += cents * it.qty;
+    lines.push({ id: p.id, name: p.name, colour: it.colour, size: it.size, qty: it.qty, cents, shippingClass: p.shippingClass || "" });
+  }
+  const stickerOnly = lines.length > 0 && lines.every((l) => l.shippingClass === "sticker");
+  const ship = subtotal >= FREE_SHIPPING_OVER_CENTS ? 0 : (stickerOnly ? STICKER_SHIPPING_CENTS : STANDARD_SHIPPING_CENTS);
+  return { lines, subtotal, ship, stickerOnly };
+}
 
 const cors = () => ({
   "Access-Control-Allow-Origin": SITE,
@@ -74,13 +130,26 @@ async function handleCheckout(request, env) {
   if (request.method !== "POST") return new Response("Not found", { status: 404 });
   if (origin !== SITE) return jsonResponse({ error: "Forbidden origin" }, 403);
   const json = (obj, status = 200) => jsonResponse(obj, status, cors());
-  if (!env.STRIPE_SECRET_KEY) {
-    return json({ error: "Checkout is not configured. Add the STRIPE_SECRET_KEY secret in the Cloudflare dashboard (Workers & Pages → nsstrong-checkout → Settings → Variables and Secrets)." }, 503);
-  }
+  if (!env.STRIPE_SECRET_KEY) return json({ error: "Checkout is not configured" }, 503);
+  let body;
+  try { body = await request.json(); }
+  catch { return json({ error: "Invalid item" }, 400); }
+  const parsed = parseCartItems(body && body.items);
+  if (parsed.error) return json({ error: parsed.error }, 400);
+  let catalogRes;
   try {
-    const { items } = await request.json();
-    if (!Array.isArray(items) || !items.length || items.length > 40) return json({ error: "Empty cart" }, 400);
-    const catalog = (await (await fetch(`${SITE}/data/products.json`, { cf: { cacheTtl: 60 } })).json()).products;
+    catalogRes = await fetch(`${SITE}/data/products.json`, { cf: { cacheTtl: 60 } });
+  } catch (e) {
+    console.error("catalog fetch failed", e && e.message || e);
+    return json({ error: "Catalog unavailable" }, 503);
+  }
+  if (!catalogRes.ok) return json({ error: "Catalog unavailable" }, 503);
+  let catalogJson;
+  try { catalogJson = await catalogRes.json(); }
+  catch { return json({ error: "Catalog unavailable" }, 503); }
+  const priced = priceCart(parsed.items, catalogJson.products || []);
+  if (priced.error) return json({ error: priced.error }, 400);
+  try {
     const form = new URLSearchParams();
     form.set("mode", "payment");
     form.set("success_url", `${SITE}/thank-you.html?session_id={CHECKOUT_SESSION_ID}`);
@@ -90,43 +159,34 @@ async function handleCheckout(request, env) {
     form.set("metadata[nss_v]", "1");
     // Uncomment if you enable Stripe Tax (extra Stripe fee) to auto-calculate GST/HST:
     // form.set("automatic_tax[enabled]", "true");
-    let subtotal = 0;
-    items.forEach((it, i) => {
-      const p = catalog.find((x) => x.id === it.id);
-      if (!p || !p.inStock) throw new Error(`Unavailable: ${it.id}`);
-      const col = p.colours.find((c) => c.name === it.colour);
-      if (!col || !(col.sizes || p.sizes).includes(it.size)) throw new Error(`Bad variant: ${it.id}`);
-      const qty = Math.max(1, Math.min(99, parseInt(it.qty, 10) || 1));
-      const cents = Math.round(p.price * 100);
-      subtotal += cents * qty;
-      form.set(`line_items[${i}][quantity]`, String(qty));
+    priced.lines.forEach((it, i) => {
+      form.set(`line_items[${i}][quantity]`, String(it.qty));
       form.set(`line_items[${i}][price_data][currency]`, "cad");
-      form.set(`line_items[${i}][price_data][unit_amount]`, String(cents));
-      form.set(`line_items[${i}][price_data][product_data][name]`, `${p.name} (${it.colour} / ${it.size})`);
-      form.set(`line_items[${i}][price_data][product_data][metadata][product_id]`, p.id);
+      form.set(`line_items[${i}][price_data][unit_amount]`, String(it.cents));
+      form.set(`line_items[${i}][price_data][product_data][name]`, `${it.name} (${it.colour} / ${it.size})`);
+      form.set(`line_items[${i}][price_data][product_data][metadata][product_id]`, it.id);
       // Compact fulfilment line, read back by the Stripe webhook: id|colour|size|qty|unitCents
-      form.set(`metadata[i${i}]`, [p.id, it.colour, it.size, qty, cents].join("|").slice(0, 500));
+      form.set(`metadata[i${i}]`, [it.id, it.colour, it.size, it.qty, it.cents].join("|"));
     });
-    const stickerOnly = items.length > 0 && items.every((it) => {
-      const p = catalog.find((x) => x.id === it.id);
-      return p && p.shippingClass === "sticker";
-    });
-    const ship = subtotal >= FREE_SHIPPING_OVER_CENTS ? 0 : (stickerOnly ? STICKER_SHIPPING_CENTS : STANDARD_SHIPPING_CENTS);
-    const shipName = ship === 0 ? "Free shipping (Canada)" : stickerOnly ? "Sticker shipping (Canada)" : "Standard shipping (Canada)";
+    const shipName = priced.ship === 0 ? "Free shipping (Canada)" : priced.stickerOnly ? "Sticker shipping (Canada)" : "Standard shipping (Canada)";
     form.set("shipping_options[0][shipping_rate_data][type]", "fixed_amount");
     form.set("shipping_options[0][shipping_rate_data][display_name]", shipName);
-    form.set("shipping_options[0][shipping_rate_data][fixed_amount][amount]", String(ship));
+    form.set("shipping_options[0][shipping_rate_data][fixed_amount][amount]", String(priced.ship));
     form.set("shipping_options[0][shipping_rate_data][fixed_amount][currency]", "cad");
     const res = await fetch("https://api.stripe.com/v1/checkout/sessions", {
       method: "POST",
       headers: { Authorization: `Bearer ${env.STRIPE_SECRET_KEY}`, "Content-Type": "application/x-www-form-urlencoded" },
       body: form,
     });
-    const session = await res.json();
-    if (!res.ok) return json({ error: session.error?.message || "Stripe error" }, 502);
+    const session = await res.json().catch(() => ({}));
+    if (!res.ok || !session.url) {
+      console.error("stripe session failed", res.status, session.error && session.error.message || "");
+      return json({ error: "Payment could not be started" }, 502);
+    }
     return json({ url: session.url });
   } catch (e) {
-    return json({ error: e.message }, 400);
+    console.error("checkout failed", e && e.message || e);
+    return json({ error: "Payment could not be started" }, 502);
   }
 }
 
@@ -142,7 +202,7 @@ async function handleOrderLookup(request, env) {
   if (origin && origin !== SITE) return jsonResponse({ error: "Forbidden origin" }, 403, cors());
   if (!env.STRIPE_SECRET_KEY) return jsonResponse({ error: "Checkout is not configured" }, 503, cors());
   const id = new URL(request.url).searchParams.get("session_id") || "";
-  if (!/^cs_(test|live)_[A-Za-z0-9]+$/.test(id)) return jsonResponse({ error: "Not found" }, 404, cors());
+  if (!/^cs_(test|live)_[A-Za-z0-9]{8,128}$/.test(id)) return jsonResponse({ error: "Not found" }, 404, cors());
   const res = await fetch(`https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(id)}?expand[]=line_items`, {
     headers: { Authorization: `Bearer ${env.STRIPE_SECRET_KEY}` },
   });
@@ -190,11 +250,15 @@ async function handleStripeWebhook(request, env) {
   const body = await request.text();
   const ok = await verifyStripeSignature(body, request.headers.get("Stripe-Signature") || "", env.STRIPE_WEBHOOK_SECRET);
   if (!ok) return jsonResponse({ error: "Bad signature" }, 400);
-  const event = JSON.parse(body);
+  let event;
+  try { event = JSON.parse(body); }
+  catch { return jsonResponse({ error: "Bad payload" }, 400); }
+  if (!event || typeof event !== "object" || !event.type) return jsonResponse({ error: "Bad payload" }, 400);
   if (!["checkout.session.completed", "checkout.session.async_payment_succeeded"].includes(event.type)) {
     return jsonResponse({ received: true, ignored: event.type });
   }
-  const session = event.data.object;
+  const session = event.data && event.data.object;
+  if (!session || !session.id) return jsonResponse({ error: "Bad payload" }, 400);
   if (session.payment_status !== "paid") return jsonResponse({ received: true, ignored: "not paid yet" });
   if (!env.PRINTFUL_API_TOKEN) return jsonResponse({ error: "Printful not configured" }, 503); // Stripe retries
   const result = await createPrintfulOrder(session, event, env);
@@ -204,7 +268,13 @@ async function handleStripeWebhook(request, env) {
   }
   // First successful fulfilment only: Resend is a no-op until RESEND_API_KEY is set.
   if (!result.duplicate) {
-    try { await sendOrderConfirmation(env, session); }
+    try {
+      const onceKey = `confirm:${session.id}`;
+      if (await claimOnce(onceKey)) {
+        const sent = await sendOrderConfirmation(env, session);
+        if (!sent) await forgetOnce(onceKey);
+      }
+    }
     catch (e) { console.error("order confirmation email failed", e && e.message || e); }
   }
   return jsonResponse({ received: true, ...result });
@@ -213,9 +283,13 @@ async function handleStripeWebhook(request, env) {
 async function verifyStripeSignature(payload, header, secret) {
   const parts = Object.create(null);
   const v1 = [];
-  for (const kv of header.split(",")) {
-    const [k, v] = kv.split("=", 2);
-    if (k === "v1") v1.push(v); else if (k) parts[k.trim()] = v;
+  for (const kv of String(header || "").split(",")) {
+    const i = kv.indexOf("=");
+    if (i < 0) continue;
+    const k = kv.slice(0, i).trim();
+    const v = kv.slice(i + 1).trim();
+    if (k === "v1" && v) v1.push(v);
+    else if (k && v) parts[k] = v;
   }
   const t = parseInt(parts.t, 10);
   if (!t || !v1.length) return false;
@@ -239,6 +313,12 @@ function timingSafeEqual(a, b) {
   for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return r === 0;
 }
+/** Compare secrets without leaking the length. Both sides are hashed to a fixed width first. */
+export async function secretEqual(a, b) {
+  const ha = await sha256Hex("nss1:" + String(a ?? ""));
+  const hb = await sha256Hex("nss1:" + String(b ?? ""));
+  return timingSafeEqual(ha, hb);
+}
 
 async function printful(env, method, path, body) {
   const res = await fetch(PRINTFUL_API + path, {
@@ -254,14 +334,17 @@ async function printful(env, method, path, body) {
 /** Exported for local testing. */
 export async function buildPrintfulOrder(session, event, env, mapping) {
   const lines = [];
+  const unmapped = [];
   for (let i = 0; i < 40; i++) {
     const raw = session.metadata && session.metadata[`i${i}`];
     if (!raw) break;
-    const [id, colour, size, qty, cents] = raw.split("|");
+    const parts = String(raw).split("|");
+    // id|colour|size|qty|unitCents — a delimiter inside a field would shift the columns.
+    if (parts.length !== 5) { unmapped.push(String(raw).slice(0, 80)); continue; }
+    const [id, colour, size, qty, cents] = parts;
     lines.push({ id, colour, size, qty: parseInt(qty, 10) || 1, cents: parseInt(cents, 10) || 0 });
   }
   const items = [];
-  const unmapped = [];
   for (const l of lines) {
     const prod = mapping.products && mapping.products[l.id];
     const variantId = prod && prod.variants[`${l.colour}|${l.size}`];
@@ -324,10 +407,12 @@ async function createPrintfulOrder(session, event, env) {
   const { order, confirm, live, unmapped } = await buildPrintfulOrder(session, event, env, mapping);
 
   // Idempotency: Stripe can deliver the same event more than once.
-  const existing = await printful(env, "GET", `/orders/@${order.external_id}`);
-  if (existing.ok && existing.data && existing.data.result) {
+  const existing = await printful(env, "GET", `/orders/@${encodeURIComponent(order.external_id)}`);
+  if (existing.ok && existing.data && existing.data.result && existing.data.result.id) {
     return { duplicate: true, printfulOrderId: existing.data.result.id, status: existing.data.result.status };
   }
+  // Only a confirmed miss may create an order. A 5xx or network blip must not place a second one.
+  if (existing.status !== 404) return { error: `Printful lookup ${existing.status || "failed"}` };
   if (!order.items.length) {
     await notifyOwner(env, `Order needs manual fulfilment (${session.id})`,
       `No cart lines could be mapped to Printful. Unmapped: ${unmapped.join(", ")}. Stripe session: ${session.id}`);
@@ -350,7 +435,7 @@ async function createPrintfulOrder(session, event, env) {
 /* ------------------------------------------------------------------ */
 async function handlePrintfulWebhook(request, env, path) {
   const token = path.slice("/webhooks/printful/".length);
-  if (!env.PRINTFUL_WEBHOOK_TOKEN || !timingSafeEqual(token, env.PRINTFUL_WEBHOOK_TOKEN)) return new Response("Not found", { status: 404 });
+  if (!env.PRINTFUL_WEBHOOK_TOKEN || !(await secretEqual(token, env.PRINTFUL_WEBHOOK_TOKEN))) return new Response("Not found", { status: 404 });
   const evt = await request.json().catch(() => null);
   if (!evt || !evt.type) return jsonResponse({ error: "Bad payload" }, 400);
   const orderId = evt.data && evt.data.order && evt.data.order.id;
@@ -364,7 +449,10 @@ async function handlePrintfulWebhook(request, env, path) {
     const shipId = evt.data.shipment && evt.data.shipment.id;
     const shipment = (order.shipments || []).find((s) => s.id === shipId) || (order.shipments || []).slice(-1)[0];
     if (!shipment) return jsonResponse({ received: true, ignored: "no shipment" });
+    const onceKey = `ship:${order.id}:${shipment.id || shipment.tracking_number || "pkg"}`;
+    if (!(await claimOnce(onceKey))) return jsonResponse({ received: true, emailed: false, duplicate: true });
     const sent = await sendShippingEmail(env, order, shipment);
+    if (!sent) await forgetOnce(onceKey);
     return jsonResponse({ received: true, emailed: sent });
   }
   if (["order_failed", "order_canceled", "order_put_hold"].includes(evt.type)) {
@@ -443,7 +531,7 @@ async function sendShippingEmail(env, order, shipment) {
   if (!to) return false;
   const first = (order.recipient.name || "").split(" ")[0] || "there";
   const items = (order.items || []).map((i) => `${i.quantity} × ${i.name}`);
-  const track = shipment.tracking_url || "";
+  const track = /^https:\/\//i.test(shipment.tracking_url || "") ? shipment.tracking_url : "";
   const subject = "Your NS Strong order is on its way";
   const text = `Hi ${first},\n\nGood news: your NS Strong Clothing order has shipped.\n\n${items.join("\n")}\n\n` +
     `Carrier: ${shipment.carrier || ""} ${shipment.service || ""}\nTracking number: ${shipment.tracking_number || ""}\n` +
@@ -463,6 +551,27 @@ ${track ? `<p><a href="${esc(track)}" style="background:#c8102e;color:#fff;paddi
 async function notifyOwner(env, subject, text) {
   console.log("owner-notice:", subject, "|", text);
   return sendEmail(env, { to: env.OWNER_EMAIL || "hello@nsstrongclothing.ca", subject, text });
+}
+
+/** Best-effort dedupe for webhook retries. Cache is per-location, so it narrows duplicates; Printful external_id is the durable guard for orders. */
+async function claimOnce(key) {
+  try {
+    if (typeof caches === "undefined" || !caches.default) return true;
+    const req = new Request(`https://checkout.nsstrongclothing.ca/__once/${encodeURIComponent(key)}`);
+    if (await caches.default.match(req)) return false;
+    await caches.default.put(req, new Response("1", { headers: { "Cache-Control": "public, max-age=604800" } }));
+    return true;
+  } catch (e) {
+    console.error("idempotency cache", e && e.message || e);
+    return true;
+  }
+}
+async function forgetOnce(key) {
+  try {
+    if (typeof caches === "undefined" || !caches.default) return;
+    const req = new Request(`https://checkout.nsstrongclothing.ca/__once/${encodeURIComponent(key)}`);
+    await caches.default.delete(req);
+  } catch (_) {}
 }
 
 async function sendEmail(env, { to, subject, text, html }) {

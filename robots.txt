@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /cart.html
+Disallow: /thank-you.html
+Disallow: /product.html
 
 Sitemap: https://nsstrongclothing.ca/sitemap.xml

@@ -94,6 +94,8 @@ python3 tools/build_pages.py
 ```
 and commit both the `src/` file and the generated root `.html` file. The header, footer and cart drawer live in `tools/build_pages.py` (`LAYOUT`).
 
+`assets/css/style.css` is copied into each page at build time, so a CSS change needs the same rebuild and a commit of the generated HTML. Fonts and images stay as separate files.
+
 ## Deploy
 
 GitHub Pages publishes the `main` branch root automatically on every push. Preview locally:
