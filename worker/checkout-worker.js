@@ -8,6 +8,12 @@
  *   POST /webhooks/stripe          Stripe `checkout.session.completed` -> Printful draft + (if Resend is on) order confirmation email
  *   POST /webhooks/printful/<tok>  Printful `package_shipped` etc. -> customer shipping email (Resend), owner alerts
  *   GET  /health                   which integrations are configured (booleans only, never values)
+ *   POST /account/login            passwordless sign-in link (generic response, rate-limited)
+ *   GET  /account/verify?token=    one-time 15-minute link; sets HttpOnly session cookie, redirects to /account/
+ *   GET  /account/me               current session email (credentials)
+ *   GET  /account/orders           order history for the signed-in email, including earlier guest orders
+ *   POST /account/logout           clear session cookie
+ *   POST /account/delete           delete account/session data (order records kept for tax)
  *
  * Secrets (Cloudflare dashboard or `wrangler secret put`, NEVER in this public repo)
  *   STRIPE_SECRET_KEY        restricted key (Checkout Sessions write)
@@ -25,6 +31,8 @@
  *
  * Prices are NEVER trusted from the browser: they are re-read from the live data/products.json.
  */
+import { handleAccount, recordPaidOrder, updateOrderShipment, orderFromStripeSession, sessionEmail } from "./account.js";
+
 const SITE = "https://nsstrongclothing.ca";
 const FREE_SHIPPING_OVER_CENTS = 10000;   // $100.00 CAD
 const STANDARD_SHIPPING_CENTS = 1200;     // flat Canada rate for mixed / apparel carts
@@ -96,6 +104,7 @@ export function priceCart(items, catalog) {
 
 const cors = () => ({
   "Access-Control-Allow-Origin": SITE,
+  "Access-Control-Allow-Credentials": "true",
   "Vary": "Origin",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type",
@@ -111,6 +120,7 @@ export default {
       if (path === "/") return await handleCheckout(request, env);
       if (path === "/order") return await handleOrderLookup(request, env);
       if (path === "/health" && request.method === "GET") return health(env);
+      if (path.startsWith("/account")) return await handleAccount(request, env, sendEmail);
       if (path === "/webhooks/stripe" && request.method === "POST") return await handleStripeWebhook(request, env, ctx);
       if (path.startsWith("/webhooks/printful/") && request.method === "POST") return await handlePrintfulWebhook(request, env, path, ctx);
       return new Response("Not found", { status: 404 });
@@ -157,6 +167,11 @@ async function handleCheckout(request, env) {
     form.set("shipping_address_collection[allowed_countries][0]", "CA");
     form.set("phone_number_collection[enabled]", "true");
     form.set("metadata[nss_v]", "1");
+    // Prefill Stripe's email when a signed-in session cookie is present. Never required; never blocks checkout.
+    try {
+      const signedIn = await sessionEmail(env, request);
+      if (signedIn) form.set("customer_email", signedIn);
+    } catch (e) { console.error("session email prefill failed", e && e.message || e); }
     // Uncomment if you enable Stripe Tax (extra Stripe fee) to auto-calculate GST/HST:
     // form.set("automatic_tax[enabled]", "true");
     priced.lines.forEach((it, i) => {
@@ -237,10 +252,35 @@ function health(env) {
     printfulWebhook: !!env.PRINTFUL_WEBHOOK_TOKEN,
     email: !!env.RESEND_API_KEY && env.EMAIL_ENABLED !== "false",
     autoConfirmLiveOrders: env.PRINTFUL_AUTO_CONFIRM === "true",
+    accounts: !!env.DB,
   });
 }
 
 const isTestKey = (k) => /^(sk|rk)_test_/.test(k || "");
+
+
+async function persistAccountOrder(env, session, result) {
+  if (!env.DB) return;
+  const preorderLines = (result && result.preorderLines) || [];
+  const named = [];
+  for (let i = 0; i < 40; i++) {
+    const raw = session.metadata && session.metadata[`i${i}`];
+    if (!raw) break;
+    const parts = String(raw).split("|");
+    if (parts.length !== 5) continue;
+    const [id, colour, size, qty, cents] = parts;
+    const pre = preorderLines.find((l) => l.id === id && l.colour === colour && l.size === size);
+    named.push({ id, name: (pre && pre.name) || id, colour, size, qty: parseInt(qty, 10) || 1, cents: parseInt(cents, 10) || 0, preorder: !!pre });
+  }
+  const order = orderFromStripeSession(session, {
+    printfulId: result && result.printfulOrderId,
+    preorderLines,
+    namedLines: named,
+    isTest: session.livemode === false,
+  });
+  const orderRef = formatOrderRef(await sha256Hex(session.id));
+  await recordPaidOrder(env, order, orderRef);
+}
 
 /* ------------------------------------------------------------------ */
 /* Stripe webhook -> Printful order                                    */
@@ -265,6 +305,10 @@ async function handleStripeWebhook(request, env) {
     console.error("printful order failed", JSON.stringify(result));
     return jsonResponse({ error: result.error }, 502); // Stripe retries for up to 3 days
   }
+  // Store a copy for the optional account page. Failures here must not affect fulfilment.
+  try {
+    await persistAccountOrder(env, session, result);
+  } catch (e) { console.error("account order record failed", e && e.message || e); }
   // First successful fulfilment only: Resend is a no-op until RESEND_API_KEY is set.
   if (!result.duplicate) {
     try {
@@ -487,6 +531,22 @@ async function handlePrintfulWebhook(request, env, path) {
     if (!(await claimOnce(onceKey))) return jsonResponse({ received: true, emailed: false, duplicate: true });
     const sent = await sendShippingEmail(env, order, shipment);
     if (!sent) await forgetOnce(onceKey);
+    try {
+      const track = /^https:\/\//i.test(shipment.tracking_url || "") ? shipment.tracking_url : "";
+      // Look up whether this order had pre-order lines so status can be partially_shipped.
+      let preorder = false;
+      if (env.DB) {
+        const row = await env.DB.prepare("SELECT preorder FROM orders WHERE printful_id = ?").bind(String(order.id)).first();
+        preorder = !!(row && row.preorder);
+      }
+      await updateOrderShipment(env, {
+        printfulId: order.id,
+        trackingUrl: track || null,
+        trackingNumber: shipment.tracking_number || null,
+        carrier: [shipment.carrier, shipment.service].filter(Boolean).join(" ").trim() || null,
+        preorder,
+      });
+    } catch (e) { console.error("account shipment update failed", e && e.message || e); }
     return jsonResponse({ received: true, emailed: sent });
   }
   if (["order_failed", "order_canceled", "order_put_hold"].includes(evt.type)) {

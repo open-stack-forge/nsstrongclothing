@@ -229,10 +229,26 @@ h3,.site-footer h2,.value h3,.drawer-head h2,summary{font-family:var(--display);
 .crumbs li:not(:last-child)::after{content:"/";margin:0 .35rem;color:var(--muted)}
 body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 
+/* optional account */
+.account-link{color:var(--ink);text-decoration:none;font-weight:600;font-size:.95rem;padding:.5rem .6rem;min-height:44px;display:inline-flex;align-items:center;border-radius:8px}
+.account-link:hover,.account-link[aria-current=page]{color:var(--blue);background:var(--soft)}
+.account-actions{display:flex;flex-wrap:wrap;gap:.75rem;margin:2rem 0 1rem}
+.btn-secondary{background:#fff;color:var(--navy)}
+.btn-secondary:hover{background:var(--soft);color:var(--navy)}
+.account-prompt{margin:1rem 0}
+.order-card{border:1px solid var(--line);border-radius:var(--radius);padding:1rem 1.2rem;margin:0 0 1rem}
+.order-card h3{margin:0 0 .35rem;font-family:var(--display);letter-spacing:.04em}
+.order-card .order-meta{color:var(--muted);font-size:.9rem;margin:0 0 .5rem}
+.order-table{width:100%;border-collapse:collapse;margin:1rem 0}
+.order-table th,.order-table td{text-align:left;padding:.45rem 0;border-bottom:1px solid var(--line)}
+.order-table td:last-child,.order-table th:last-child{text-align:right}
+.order-status{display:inline-block;font-size:.8rem;font-weight:700;background:var(--soft);color:var(--navy);padding:.15rem .5rem;border-radius:999px}
+.order-status-test{background:#fff3cd;color:#6b4e00}
+
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "ShippingService", "@id": "https://nsstrongclothing.ca/shipping-returns.html#standard-shipping", "name": "Standard shipping (Canada)", "description": "Flat $12 CAD shipping within Canada, or free on orders of $100 CAD or more. Designed in Nova Scotia and printed in Canada. Typical transit is 2 to 8 business days after the order ships.", "fulfillmentType": "https://schema.org/FulfillmentTypeDelivery", "handlingTime": {"@type": "ServicePeriod", "duration": {"@type": "QuantitativeValue", "minValue": 2, "maxValue": 5, "unitCode": "DAY"}}, "shippingConditions": [{"@type": "ShippingConditions", "shippingOrigin": {"@type": "DefinedRegion", "addressCountry": "CA"}, "shippingDestination": {"@type": "DefinedRegion", "addressCountry": "CA"}, "orderValue": {"@type": "MonetaryAmount", "minValue": 0, "currency": "CAD", "maxValue": 99.99}, "shippingRate": {"@type": "MonetaryAmount", "value": 12, "currency": "CAD"}, "transitTime": {"@type": "ServicePeriod", "duration": {"@type": "QuantitativeValue", "minValue": 2, "maxValue": 8, "unitCode": "DAY"}}}, {"@type": "ShippingConditions", "shippingOrigin": {"@type": "DefinedRegion", "addressCountry": "CA"}, "shippingDestination": {"@type": "DefinedRegion", "addressCountry": "CA"}, "orderValue": {"@type": "MonetaryAmount", "minValue": 100, "currency": "CAD"}, "shippingRate": {"@type": "MonetaryAmount", "value": 0, "currency": "CAD"}, "transitTime": {"@type": "ServicePeriod", "duration": {"@type": "QuantitativeValue", "minValue": 2, "maxValue": 8, "unitCode": "DAY"}}}]}, {"@type": "Product", "@id": "https://nsstrongclothing.ca/products/keepers-mug/#product", "name": "Lighthouse Keeper's Mug", "description": "For the first coffee while the fog lifts off the harbour. Glossy white ceramic with the NS Strong lighthouse logo on both sides.", "sku": "keepers-mug", "image": ["https://nsstrongclothing.ca/assets/img/products/keepers-mug-white.webp"], "url": "https://nsstrongclothing.ca/products/keepers-mug/", "category": "Accessories", "brand": {"@type": "Brand", "name": "NS Strong"}, "offers": {"@type": "Offer", "url": "https://nsstrongclothing.ca/products/keepers-mug/", "priceCurrency": "CAD", "price": "27.99", "availability": "https://schema.org/InStock", "itemCondition": "https://schema.org/NewCondition", "seller": {"@id": "https://nsstrongclothing.ca/#organization"}, "shippingDetails": {"@type": "OfferShippingDetails", "hasShippingService": {"@id": "https://nsstrongclothing.ca/shipping-returns.html#standard-shipping"}}, "hasMerchantReturnPolicy": {"@type": "MerchantReturnPolicy", "@id": "https://nsstrongclothing.ca/shipping-returns.html#returns", "applicableCountry": "CA", "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow", "merchantReturnDays": 30, "returnMethod": "https://schema.org/ReturnByMail", "returnFees": "https://schema.org/ReturnFeesCustomerResponsibility", "url": "https://nsstrongclothing.ca/shipping-returns.html"}}, "color": "White"}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://nsstrongclothing.ca/"}, {"@type": "ListItem", "position": 2, "name": "Shop", "item": "https://nsstrongclothing.ca/shop.html"}, {"@type": "ListItem", "position": 3, "name": "Lighthouse Keeper's Mug", "item": "https://nsstrongclothing.ca/products/keepers-mug/"}]}]}</script>
 <script src="/assets/js/config.js?v=f2949aca" defer></script>
-<script src="/assets/js/store.js?v=6e23602a" defer></script>
+<script src="/assets/js/store.js?v=e0186ed7" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -242,6 +258,7 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
     <a class="logo" href="/index.html" aria-label="NS Strong Clothing Co. home"><img src="/assets/img/logo.svg" alt="NS Strong Clothing Co." width="149" height="46"></a>
     <nav class="nav" id="site-nav" aria-label="Main"><a href="/index.html">Home</a><a href="/shop.html" aria-current="page">Shop</a><a href="/about.html">About</a><a href="/faq.html">FAQ</a><a href="/contact.html">Contact</a></nav>
     <div class="header-actions">
+      <a class="account-link" href="/account/" aria-label="Your account">Account</a>
       <a class="icon-btn" href="/cart.html" data-open-cart aria-label="Open cart">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
         <span class="cart-count" data-count="0">0</span>
@@ -266,7 +283,7 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
         <p>Apparel built for the people who make Nova Scotia strong. Designed in Nova Scotia and printed in Canada. A few items are printed in the US, and their product pages say so.</p>
         <p>Lower Sackville, Nova Scotia, Canada</p></div>
       <div><h2>Shop</h2><ul><li><a href="/shop.html">All products</a></li><li><a href="/shop.html?category=Tees">Tees</a></li><li><a href="/shop.html?category=Hoodies">Hoodies</a></li><li><a href="/shop.html?category=Sweatshirts">Sweatshirts</a></li><li><a href="/shop.html?category=Hats">Hats</a></li><li><a href="/shop.html?category=Accessories">Accessories</a></li><li><a href="/shop.html?category=Kids">Kids</a></li><li><a href="/cart.html">Cart</a></li></ul></div>
-      <div><h2>Help</h2><ul><li><a href="/shipping-returns.html">Shipping &amp; Returns</a></li><li><a href="/faq.html">FAQ</a></li><li><a href="/contact.html">Contact</a></li></ul></div>
+      <div><h2>Help</h2><ul><li><a href="/shipping-returns.html">Shipping &amp; Returns</a></li><li><a href="/faq.html">FAQ</a></li><li><a href="/account/">Account</a></li><li><a href="/contact.html">Contact</a></li></ul></div>
       <div><h2>Company</h2><ul><li><a href="/about.html">About</a></li><li><a href="/terms.html">Terms of Sale</a></li><li><a href="/privacy.html">Privacy Policy</a></li></ul></div>
       <div hidden><h2>Follow</h2><ul id="social-links"></ul></div>
     </div>

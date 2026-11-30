@@ -190,3 +190,19 @@ h3,.site-footer h2,.value h3,.drawer-head h2,summary{font-family:var(--display);
 .crumbs ol{display:flex;flex-wrap:wrap;gap:.35rem 0;list-style:none;margin:0;padding:0}
 .crumbs li:not(:last-child)::after{content:"/";margin:0 .35rem;color:var(--muted)}
 body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+
+/* optional account */
+.account-link{color:var(--ink);text-decoration:none;font-weight:600;font-size:.95rem;padding:.5rem .6rem;min-height:44px;display:inline-flex;align-items:center;border-radius:8px}
+.account-link:hover,.account-link[aria-current=page]{color:var(--blue);background:var(--soft)}
+.account-actions{display:flex;flex-wrap:wrap;gap:.75rem;margin:2rem 0 1rem}
+.btn-secondary{background:#fff;color:var(--navy)}
+.btn-secondary:hover{background:var(--soft);color:var(--navy)}
+.account-prompt{margin:1rem 0}
+.order-card{border:1px solid var(--line);border-radius:var(--radius);padding:1rem 1.2rem;margin:0 0 1rem}
+.order-card h3{margin:0 0 .35rem;font-family:var(--display);letter-spacing:.04em}
+.order-card .order-meta{color:var(--muted);font-size:.9rem;margin:0 0 .5rem}
+.order-table{width:100%;border-collapse:collapse;margin:1rem 0}
+.order-table th,.order-table td{text-align:left;padding:.45rem 0;border-bottom:1px solid var(--line)}
+.order-table td:last-child,.order-table th:last-child{text-align:right}
+.order-status{display:inline-block;font-size:.8rem;font-weight:700;background:var(--soft);color:var(--navy);padding:.15rem .5rem;border-radius:999px}
+.order-status-test{background:#fff3cd;color:#6b4e00}

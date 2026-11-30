@@ -1,0 +1,36 @@
+<!--{"title": "Your Account | NS Strong Clothing Co.", "description": "Sign in to see your NS Strong Clothing order history. An account is optional — you can always check out as a guest.", "nav": "account", "noindex": true}-->
+<section class="page-hero"><div class="container"><h1>Your account</h1><p>Sign in is optional. You can always check out as a guest. An account lets you see every order placed with your email, including earlier guest orders.</p></div></section>
+<section class="section"><div class="container" id="account-app">
+  <p class="notice" id="account-flash" role="status" hidden></p>
+
+  <div id="account-signin">
+    <h2>Sign in with email</h2>
+    <p>We'll email you a one-time sign-in link. It expires in 15 minutes. There is no password to remember.</p>
+    <form class="form" id="signin-form">
+      <label>Email<input name="email" type="email" autocomplete="email" required inputmode="email"></label>
+      <button class="btn" type="submit">Email me a sign-in link</button>
+    </form>
+  </div>
+
+  <div id="account-check" hidden>
+    <h2>Check your email</h2>
+    <p>If that address can receive email from us, we've sent a sign-in link. It expires in 15 minutes and can be used once. You can close this tab and come back from the link in the email.</p>
+    <button class="btn" type="button" id="signin-again">Use a different email</button>
+  </div>
+
+  <div id="account-home" hidden>
+    <p class="small">Signed in as <strong id="account-email"></strong></p>
+    <h2>Your orders</h2>
+    <div id="order-list"></div>
+    <div class="account-actions">
+      <button class="btn" type="button" id="sign-out">Sign out</button>
+      <button class="btn btn-secondary" type="button" id="delete-account">Delete my account</button>
+    </div>
+    <p class="small" id="delete-note">Deleting your account signs you out and removes your sign-in record. We still keep order records for tax and accounting as described in our <a href="/privacy.html">privacy policy</a>. If you sign in later with the same email, those orders will show again.</p>
+  </div>
+
+  <div id="account-detail" hidden>
+    <p><a href="/account/" id="back-to-orders">← All orders</a></p>
+    <div id="order-detail"></div>
+  </div>
+</div></section>

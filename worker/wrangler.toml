@@ -14,3 +14,13 @@ OWNER_EMAIL = "hello@nsstrongclothing.ca"
 
 [observability]
 enabled = true
+
+# Optional customer accounts (D1). The live API token must include
+# Account → D1 → Edit  (API name: "D1 Write") before this can be created:
+#   npx wrangler d1 create nsstrong-accounts
+#   npx wrangler d1 execute nsstrong-accounts --remote --file=schema.sql
+# Then uncomment and set database_id from the create command, and redeploy.
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "nsstrong-accounts"
+# database_id = "REPLACE_WITH_D1_ID"

@@ -52,6 +52,7 @@ LAYOUT = """<!doctype html>
     <a class="logo" href="index.html" aria-label="NS Strong Clothing Co. home"><img src="assets/img/logo.svg" alt="NS Strong Clothing Co." width="149" height="46"></a>
     <nav class="nav" id="site-nav" aria-label="Main">{nav}</nav>
     <div class="header-actions">
+      <a class="account-link" href="account/" aria-label="Your account">Account</a>
       <a class="icon-btn" href="cart.html" data-open-cart aria-label="Open cart">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
         <span class="cart-count" data-count="0">0</span>
@@ -72,7 +73,7 @@ LAYOUT = """<!doctype html>
         <p>Apparel built for the people who make Nova Scotia strong. Designed in Nova Scotia and printed in Canada. A few items are printed in the US, and their product pages say so.</p>
         <p>Lower Sackville, Nova Scotia, Canada</p></div>
       <div><h2>Shop</h2><ul><li><a href="shop.html">All products</a></li><li><a href="shop.html?category=Tees">Tees</a></li><li><a href="shop.html?category=Hoodies">Hoodies</a></li><li><a href="shop.html?category=Sweatshirts">Sweatshirts</a></li><li><a href="shop.html?category=Hats">Hats</a></li><li><a href="shop.html?category=Accessories">Accessories</a></li><li><a href="shop.html?category=Kids">Kids</a></li><li><a href="cart.html">Cart</a></li></ul></div>
-      <div><h2>Help</h2><ul><li><a href="shipping-returns.html">Shipping &amp; Returns</a></li><li><a href="faq.html">FAQ</a></li><li><a href="contact.html">Contact</a></li></ul></div>
+      <div><h2>Help</h2><ul><li><a href="shipping-returns.html">Shipping &amp; Returns</a></li><li><a href="faq.html">FAQ</a></li><li><a href="account/">Account</a></li><li><a href="contact.html">Contact</a></li></ul></div>
       <div><h2>Company</h2><ul><li><a href="about.html">About</a></li><li><a href="terms.html">Terms of Sale</a></li><li><a href="privacy.html">Privacy Policy</a></li></ul></div>
       <div{social_hidden}><h2>Follow</h2><ul id="social-links"></ul></div>
     </div>
@@ -349,6 +350,8 @@ def build():
         m = re.match(r"\s*<!--(\{.*?\})-->\s*", raw, re.S)
         meta = json.loads(m.group(1)); body = raw[m.end():]
         url = SITE + "/" + ("" if fn == "index.html" else fn)
+        if fn == "account.html":
+            url = SITE + "/account/"
         jsonld = ld([ORG_LD, WEBSITE_LD]) if fn == "index.html" else ""
         noindex = meta.get("noindex") or fn == "product.html"
         robots = '<meta name="robots" content="noindex, follow">\n' if noindex else ""
@@ -386,10 +389,17 @@ def build():
             body = body.replace('<section class="pdp" id="pdp"><p class="small">Loading…</p></section>',
                                 '<section class="pdp" id="pdp"><div><p class="small">Loading…</p><ul>%s</ul></div></section>'
                                 % "".join('<li><a href="%s">%s</a></li>' % (purl(p), esc(p["name"])) for p in products))
+        if fn == "account.html":
+            head_extra += '<script src="assets/js/account.js?v=%s" defer></script>\n' % ver("assets/js/account.js")
         html = render(meta, body, url, meta.get("nav"), head_extra, jsonld, robots=robots)
-        if fn in ("404.html", "product.html"):  # served from other paths, so make links absolute
+        if fn in ("404.html", "product.html", "account.html"):  # served from other paths, so make links absolute
             html = absolutize(html)
-        open(os.path.join(ROOT, fn), "w", encoding="utf-8").write(html)
+        if fn == "account.html":
+            accdir = os.path.join(ROOT, "account")
+            os.makedirs(accdir, exist_ok=True)
+            open(os.path.join(accdir, "index.html"), "w", encoding="utf-8").write(html)
+        else:
+            open(os.path.join(ROOT, fn), "w", encoding="utf-8").write(html)
         if not noindex:
             imgs = [SITE + "/" + x for x in re.findall(r'<img src="(assets/img/brand/[^"]+)"', body)]
             pages.append((url, imgs))

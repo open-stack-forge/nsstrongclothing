@@ -224,10 +224,26 @@ h3,.site-footer h2,.value h3,.drawer-head h2,summary{font-family:var(--display);
 .crumbs li:not(:last-child)::after{content:"/";margin:0 .35rem;color:var(--muted)}
 body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 
+/* optional account */
+.account-link{color:var(--ink);text-decoration:none;font-weight:600;font-size:.95rem;padding:.5rem .6rem;min-height:44px;display:inline-flex;align-items:center;border-radius:8px}
+.account-link:hover,.account-link[aria-current=page]{color:var(--blue);background:var(--soft)}
+.account-actions{display:flex;flex-wrap:wrap;gap:.75rem;margin:2rem 0 1rem}
+.btn-secondary{background:#fff;color:var(--navy)}
+.btn-secondary:hover{background:var(--soft);color:var(--navy)}
+.account-prompt{margin:1rem 0}
+.order-card{border:1px solid var(--line);border-radius:var(--radius);padding:1rem 1.2rem;margin:0 0 1rem}
+.order-card h3{margin:0 0 .35rem;font-family:var(--display);letter-spacing:.04em}
+.order-card .order-meta{color:var(--muted);font-size:.9rem;margin:0 0 .5rem}
+.order-table{width:100%;border-collapse:collapse;margin:1rem 0}
+.order-table th,.order-table td{text-align:left;padding:.45rem 0;border-bottom:1px solid var(--line)}
+.order-table td:last-child,.order-table th:last-child{text-align:right}
+.order-status{display:inline-block;font-size:.8rem;font-weight:700;background:var(--soft);color:var(--navy);padding:.15rem .5rem;border-radius:999px}
+.order-status-test{background:#fff3cd;color:#6b4e00}
+
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://nsstrongclothing.ca/"}, {"@type": "ListItem", "position": 2, "name": "Privacy Policy", "item": "https://nsstrongclothing.ca/privacy.html"}]}]}</script>
 <script src="assets/js/config.js?v=f2949aca" defer></script>
-<script src="assets/js/store.js?v=6e23602a" defer></script>
+<script src="assets/js/store.js?v=e0186ed7" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -237,6 +253,7 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
     <a class="logo" href="index.html" aria-label="NS Strong Clothing Co. home"><img src="assets/img/logo.svg" alt="NS Strong Clothing Co." width="149" height="46"></a>
     <nav class="nav" id="site-nav" aria-label="Main"><a href="index.html">Home</a><a href="shop.html">Shop</a><a href="about.html">About</a><a href="faq.html">FAQ</a><a href="contact.html">Contact</a></nav>
     <div class="header-actions">
+      <a class="account-link" href="account/" aria-label="Your account">Account</a>
       <a class="icon-btn" href="cart.html" data-open-cart aria-label="Open cart">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
         <span class="cart-count" data-count="0">0</span>
@@ -248,7 +265,7 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
   </div>
 </header>
 <main id="main">
-<section class="page-hero"><div class="container"><h1>Privacy Policy</h1><p>Last updated: November 29, 2026</p></div></section>
+<section class="page-hero"><div class="container"><h1>Privacy Policy</h1><p>Last updated: November 30, 2026</p></div></section>
 <section class="section"><div class="container prose">
   <p>NS Strong Clothing Company ("we", "us") respects your privacy. This policy explains what personal information we collect through nsstrongclothing.ca, how we use it, and your choices. We handle personal information in line with Canada's <em>Personal Information Protection and Electronic Documents Act</em> (PIPEDA).</p>
   <h2>Information we collect</h2>
@@ -256,26 +273,27 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
     <li><strong>Order information:</strong> your name, email, shipping and billing address, phone number (if given) and what you bought. Payment card details are entered directly with our payment processor and are never stored by us.</li>
     <li><strong>Messages:</strong> anything you send us through the contact form or by email.</li>
     <li><strong>Cart data:</strong> your cart is stored only in your own browser (local storage) so it stays between visits. It isn't sent to us until you check out.</li>
+    <li><strong>Optional account:</strong> if you choose to sign in, we store the email address you verify, a record that you have an account, and a sign-in cookie so you stay signed in. We also store your order history (order number, date, items, sizes and colours, totals, shipping status and tracking when we have it, and whether an item was a pre-order) keyed to that email, including guest orders placed with the same address before you created an account. There is no password. Sign-in uses a one-time link we email to you.</li>
     <li><strong>Technical data:</strong> our website host and network provider may automatically log basic technical information such as IP address, browser type and pages requested, for security and reliability.</li>
   </ul>
   <p>We don't use advertising cookies or sell your personal information.</p>
   <h2>How we use it</h2>
-  <ul><li>To process, ship and support your order, including returns and refunds.</li><li>To answer your questions.</li><li>To meet legal, tax and accounting obligations.</li><li>With your consent only, to send you news and offers. You can unsubscribe at any time.</li></ul>
+  <ul><li>To process, ship and support your order, including returns and refunds.</li><li>To answer your questions.</li><li>To meet legal, tax and accounting obligations.</li><li>If you sign in, to show you your order history and keep you signed in on this device.</li><li>With your consent only, to send you news and offers. You can unsubscribe at any time.</li></ul>
   <h2>Who we share it with</h2>
   <p>We share only what's needed with service providers who help us run the store:</p>
   <ul>
     <li><strong>Stripe</strong> processes payments.</li>
     <li><strong>Printful</strong> produces and ships your order. For delivery, we provide your name, shipping address, email and phone number as needed. Printful may process this information in Canada, the United States and other countries.</li>
     <li><strong>Microsoft 365</strong> hosts our business email.</li>
-    <li><strong>Cloudflare</strong> provides website and checkout infrastructure.</li>
+    <li><strong>Cloudflare</strong> provides website and checkout infrastructure, including storage for optional customer accounts and order history.</li>
     <li><strong>GitHub Pages</strong> hosts this website.</li>
     <li><strong>Resend</strong> may send transactional email, such as order and shipping updates.</li>
   </ul>
   <p>Some of these providers may store or process personal information outside Canada, including in the United States and other countries, where it may be subject to the laws of those jurisdictions. We may also disclose information when required by law.</p>
   <h2>How long we keep it</h2>
-  <p>We keep order records and accounting records for six years to meet Canadian tax requirements, and other personal information only as long as needed for the purposes described in this policy.</p>
+  <p>We keep order records and accounting records for six years to meet Canadian tax requirements, and other personal information only as long as needed for the purposes described in this policy. Unused sign-in links expire after 15 minutes and are then unusable. The sign-in cookie lasts up to 30 days, or until you sign out or delete your account. If you delete your account, we remove your account record, sign-in sessions and unused sign-in links. We still keep the order records for the period above. If you later sign in again with the same email, those orders will show in your history.</p>
   <h2>Your rights</h2>
-  <p>You have the right to request access to the personal information we hold about you, and to ask us to correct it if it is inaccurate or incomplete. You may also withdraw consent to marketing at any time. To make a request, contact our Privacy Officer at the email below.</p>
+  <p>You have the right to request access to the personal information we hold about you, and to ask us to correct it if it is inaccurate or incomplete. You may also withdraw consent to marketing at any time. If you have an account, you can delete it from the account page. To make a request, contact our Privacy Officer at the email below.</p>
   <h2>Complaints</h2>
   <p>If you have a privacy concern, please contact our Privacy Officer first so we can try to resolve it. You may also file a complaint with the <a href="https://www.priv.gc.ca/">Office of the Privacy Commissioner of Canada</a>.</p>
   <h2>Security</h2>
@@ -293,7 +311,7 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
         <p>Apparel built for the people who make Nova Scotia strong. Designed in Nova Scotia and printed in Canada. A few items are printed in the US, and their product pages say so.</p>
         <p>Lower Sackville, Nova Scotia, Canada</p></div>
       <div><h2>Shop</h2><ul><li><a href="shop.html">All products</a></li><li><a href="shop.html?category=Tees">Tees</a></li><li><a href="shop.html?category=Hoodies">Hoodies</a></li><li><a href="shop.html?category=Sweatshirts">Sweatshirts</a></li><li><a href="shop.html?category=Hats">Hats</a></li><li><a href="shop.html?category=Accessories">Accessories</a></li><li><a href="shop.html?category=Kids">Kids</a></li><li><a href="cart.html">Cart</a></li></ul></div>
-      <div><h2>Help</h2><ul><li><a href="shipping-returns.html">Shipping &amp; Returns</a></li><li><a href="faq.html">FAQ</a></li><li><a href="contact.html">Contact</a></li></ul></div>
+      <div><h2>Help</h2><ul><li><a href="shipping-returns.html">Shipping &amp; Returns</a></li><li><a href="faq.html">FAQ</a></li><li><a href="account/">Account</a></li><li><a href="contact.html">Contact</a></li></ul></div>
       <div><h2>Company</h2><ul><li><a href="about.html">About</a></li><li><a href="terms.html">Terms of Sale</a></li><li><a href="privacy.html">Privacy Policy</a></li></ul></div>
       <div hidden><h2>Follow</h2><ul id="social-links"></ul></div>
     </div>

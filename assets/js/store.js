@@ -238,7 +238,7 @@
       if (mode === "worker" && CFG.checkout.workerUrl) {
         btn.disabled = true; say("Taking you to secure checkout…");
         var payload = activeLines(lines).map(function (x) { return { id: x.p.id, size: x.line.size, colour: x.line.colour, qty: x.line.qty }; });
-        fetch(CFG.checkout.workerUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items: payload }) })
+        fetch(CFG.checkout.workerUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items: payload }), credentials: "include" })
           .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { status: r.status, d: d }; }); })
           .then(function (res) {
             if (res.d && res.d.url) { window.location.href = res.d.url; return; }
@@ -387,6 +387,16 @@
     });
   }
 
+
+  function initAccountPrompt() {
+    var el = $("#thanks-account-prompt");
+    if (!el) return;
+    var base = ((CFG.checkout && CFG.checkout.workerUrl) || "https://checkout.nsstrongclothing.ca").replace(/\/$/, "");
+    fetch(base + "/account/me", { credentials: "include" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      if (d && d.email) el.hidden = true;
+    }).catch(function () {});
+  }
+
   function initSocial() {
     var s = CFG.social || {}, el = $("#social-links"); if (!el) return;
     var html = ["instagram", "facebook", "tiktok"].filter(function (k) { return s[k]; }).map(function (k) { return '<li><a href="' + esc(s[k]) + '" rel="noopener" target="_blank">' + k.charAt(0).toUpperCase() + k.slice(1) + "</a></li>"; }).join("");
@@ -482,6 +492,7 @@
     var cl = $("#cart-lines"); if (cl) bindLineEvents(cl);
     document.addEventListener("cart:change", function () { if (document.body.classList.contains("drawer-open")) renderDrawer(); renderCartPage(); });
     window.addEventListener("storage", function (e) { if (e.key === CART_KEY) { updateCount(); renderCartPage(); } });
+    initAccountPrompt();
     if (new URLSearchParams(location.search).get("checkout") === "cancelled") {
       var cancelMsg = $(".summary .checkout-msg") || $(".checkout-msg");
       if (cancelMsg) { cancelMsg.hidden = false; cancelMsg.textContent = "Checkout was cancelled. Your cart is still here."; }

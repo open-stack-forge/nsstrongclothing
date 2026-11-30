@@ -102,4 +102,9 @@ assert.match(worker, /Pre-order \/ local \(Allen\) lines must never be sent to P
 assert.match(worker, /sendPreorderOwnerNotice/);
 assert.match(worker, /ship separately in about 2–3 weeks/);
 
+assert.match(worker, /Access-Control-Allow-Credentials": "true"/);
+assert.match(worker, /customer_email/);
+assert.match(store, /credentials: "include"/);
+
 console.log("checkout rules ok");
+
