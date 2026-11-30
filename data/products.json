@@ -1,5 +1,5 @@
 {
-  "_readme": "Edit this file to manage the store. Prices are in CAD. Set inStock to false to show 'Sold out'. paymentLink is optional: a Stripe Payment Link URL used when checkout mode is 'payment_link'.",
+  "_readme": "Edit this file to manage the store. Prices are in CAD. Set inStock to false to show 'Sold out'. Set preorder to true (and keep inStock true) to show a Pre-order badge and button, and to use schema.org PreOrder availability; use this only for items that are not Printful-fulfilled (e.g. Allen Apparel). paymentLink is optional: a Stripe Payment Link URL used when checkout mode is 'payment_link'.",
   "products": [
     {
       "id": "schooner-strong-tee",

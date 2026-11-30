@@ -138,9 +138,11 @@ def purl(p):
     return "/products/%s/" % p["id"]
 
 def availability(p):
-    """Out of stock wins; otherwise InStock."""
+    """Out of stock wins; pre-order items use PreOrder; otherwise InStock."""
     if not p.get("inStock"):
         return "https://schema.org/OutOfStock"
+    if p.get("preorder"):
+        return "https://schema.org/PreOrder"
     return "https://schema.org/InStock"
 
 def origin_perk(p):
@@ -149,10 +151,28 @@ def origin_perk(p):
     return "🚚 Designed in Nova Scotia, printed in Canada"
 
 def cta_label(p):
-    return "Add to cart" if p.get("inStock") else "Sold out"
+    if not p.get("inStock"):
+        return "Sold out"
+    if p.get("preorder"):
+        return "Pre-order"
+    return "Add to cart"
 
 def card_badges(p):
-    return '<span class="badge badge-out">Sold out</span>' if not p.get("inStock") else ""
+    badges = ""
+    if not p.get("inStock"):
+        badges += '<span class="badge badge-out">Sold out</span>'
+    elif p.get("preorder"):
+        badges += '<span class="badge badge-preorder">Pre-order</span>'
+    return badges
+
+def preorder_notice(p):
+    if p.get("preorder") and p.get("inStock"):
+        return (
+            '<p class="notice"><strong>Pre-order.</strong> '
+            "This item is made in a small local run and ships after production, "
+            "usually within 5–10 business days. Any extra time will be noted here.</p>"
+        )
+    return ""
 
 def card(p):
     badges = card_badges(p)
@@ -386,7 +406,7 @@ def build():
                 '<a href="shop.html">View all products →</a></div><div class="grid">%s</div></div></section>' % "".join(card(q) for q in related(p, products)))
         head_extra = ('<meta property="product:price:amount" content="%.2f">\n<meta property="product:price:currency" content="CAD">\n'
                       '<meta property="product:availability" content="%s">\n<meta property="product:condition" content="new">\n'
-                      '<link rel="preload" as="image" href="/%s" imagesrcset="/%s 480w, /%s 900w" imagesizes="(max-width:820px) 100vw, 50vw" fetchpriority="high">\n') % (p["price"], {"https://schema.org/OutOfStock": "out of stock", "https://schema.org/InStock": "in stock"}[availability(p)], esc(c0img), esc(thumb(c0img) or c0img), esc(c0img))
+                      '<link rel="preload" as="image" href="/%s" imagesrcset="/%s 480w, /%s 900w" imagesizes="(max-width:820px) 100vw, 50vw" fetchpriority="high">\n') % (p["price"], {"https://schema.org/OutOfStock": "out of stock", "https://schema.org/PreOrder": "preorder", "https://schema.org/InStock": "in stock"}[availability(p)], esc(c0img), esc(thumb(c0img) or c0img), esc(c0img))
         html = render({"title": title, "description": desc}, body, url, "shop", head_extra, ld(product_ld(p, url)), og=og, og_type="product")
         html = absolutize(html)
         d = os.path.join(outdir, p["id"]); os.makedirs(d, exist_ok=True); keep.add(p["id"])

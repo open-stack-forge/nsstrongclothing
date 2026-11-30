@@ -30,7 +30,10 @@
       ? "🚚 Designed in Nova Scotia, printed in the US (duties, GST/HST or brokerage may apply)"
       : "🚚 Designed in Nova Scotia, printed in Canada";
   }
-  function ctaLabel(p) { return p.inStock ? "Add to cart" : "Sold out"; }
+  function ctaLabel(p) { return !p.inStock ? "Sold out" : (p.preorder ? "Pre-order" : "Add to cart"); }
+  function preorderNotice(p) {
+    return (p.preorder && p.inStock) ? '<p class="notice"><strong>Pre-order.</strong> This item is made in a small local run and ships after production, usually within 5–10 business days. Any extra time will be noted here.</p>' : "";
+  }
   function findProduct(list, id) { id = canonId(id); for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
   function colourOf(p, name) { for (var i = 0; i < (p.colours || []).length; i++) if (p.colours[i].name === name) return p.colours[i]; return null; }
   function imageFor(p, colourName) { var c = colourOf(p, colourName); return abs((c && c.image) || (p.images && p.images[0]) || ""); }
@@ -256,6 +259,7 @@
   function cardHTML(p) {
     var badges = "";
     if (!p.inStock) badges += '<span class="badge badge-out">Sold out</span>';
+    else if (p.preorder) badges += '<span class="badge badge-preorder">Pre-order</span>';
     var dots = (p.colours || []).map(function (c) { return '<span class="swatch-dot" style="background:' + esc(c.hex) + '" title="' + esc(c.name) + '"></span>'; }).join("");
     var t = thumb(p.images[0]), srcset = t ? ' srcset="' + esc(abs(t)) + ' 480w, ' + esc(abs(p.images[0])) + ' 900w" sizes="(max-width:600px) 50vw, 300px"' : "";
     return '<a class="card" href="' + productUrl(p) + '">' +
@@ -315,6 +319,7 @@
         '<div class="price">' + money(p.price) + ' <span class="small">CAD</span></div>' +
         '<p>' + esc(p.description) + '</p>' +
         (p.shipsFrom === "US" && p.shippingNote ? '<p class="notice"><strong>Designed in Nova Scotia, printed in the US.</strong> ' + esc(p.shippingNote) + '</p>' : "") +
+        preorderNotice(p) +
         '<form id="add-form" novalidate>' +
         '<fieldset class="option-group"><legend>Colour: <span id="colour-name">' + esc(c0) + '</span></legend><div class="options">' + colours + '</div></fieldset>' +
         '<fieldset class="option-group"><legend>Size</legend><div class="options">' + sizes + '</div></fieldset>' +
