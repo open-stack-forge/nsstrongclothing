@@ -110,7 +110,7 @@ ORG_LD = {"@type": ["OnlineStore", "Organization"], "@id": ORG_ID, "name": "NS S
 WEBSITE_LD = {"@type": "WebSite", "@id": SITE + "/#website", "name": "NS Strong Clothing Co.", "url": SITE + "/",
               "inLanguage": "en-CA", "publisher": {"@id": ORG_ID}}
 OG_DEFAULT = (SITE + "/assets/img/og-image.jpg", 1200, 630, "NS Strong Clothing Co. logo over a Nova Scotia lighthouse at blue hour")
-CAT_WORD = {"Tees": "T-Shirt", "Hoodies": "Hoodie", "Sweatshirts": "Sweatshirt", "Hats": "Hat",
+CAT_WORD = {"Tees": "T-Shirt", "Hoodies": "Hoodie", "Sweatshirts": "Sweatshirt", "Hats": "Hat", "Outerwear": "Jacket",
             "Accessories": "Gift", "Kids": "Kids' Tee"}
 ROOT_SRC_PAGES_WITH_CARDS = {"index.html": "featured", "shop.html": "catalog"}
 
@@ -146,6 +146,8 @@ def availability(p):
     return "https://schema.org/InStock"
 
 def origin_perk(p):
+    if p.get("preorder"):
+        return "📍 Made locally in Nova Scotia (pre-order, ships in about 2–3 weeks)"
     if p.get("shipsFrom") == "US":
         return "🚚 Designed in Nova Scotia, printed in the US (duties, GST/HST or brokerage may apply)"
     return "🚚 Designed in Nova Scotia, printed in Canada"
@@ -169,8 +171,7 @@ def preorder_notice(p):
     if p.get("preorder") and p.get("inStock"):
         return (
             '<p class="notice"><strong>Pre-order.</strong> '
-            "This item is made in a small local run and ships after production, "
-            "usually within 5–10 business days. Any extra time will be noted here.</p>"
+            "Made locally in Nova Scotia; ships in about 2–3 weeks.</p>"
         )
     return ""
 
@@ -203,6 +204,7 @@ def pdp_html(p):
             '<div class="price">%s <span class="small">CAD</span></div>' % money(p["price"]) +
             '<p>%s</p>' % esc(p["description"]) +
             ('<p class="notice"><strong>Designed in Nova Scotia, printed in the US.</strong> %s</p>' % esc(p["shippingNote"]) if us and p.get("shippingNote") else "") +
+            preorder_notice(p) +
             '<form id="add-form" novalidate>' +
             '<fieldset class="option-group"><legend>Colour: <span id="colour-name">%s</span></legend><div class="options">%s</div></fieldset>' % (esc(c0), colours) +
             '<fieldset class="option-group"><legend>Size</legend><div class="options">%s</div></fieldset>' % sizes +

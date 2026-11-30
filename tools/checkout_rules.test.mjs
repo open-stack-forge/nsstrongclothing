@@ -86,4 +86,20 @@ assert.equal(under.ship, 1200);
 const badSize = priceCart(parseCartItems([{ id: "schooner-strong-tee", qty: 1, colour: "Atlantic Navy", size: "10XL" }]).items, products);
 assert.match(badSize.error, /^Bad variant:/);
 
+const preorder = quote([item("valley-harvest-tee", 1, "Ivory", "M")]);
+assert.equal(preorder.subtotal, 4499);
+assert.equal(preorder.ship, 1200);
+assert.equal(preorder.stickerOnly, false);
+
+const mixedPre = quote([
+  item("valley-harvest-tee", 1, "Ivory", "M"),
+  item("kitchen-party-tee", 1, "Soft Cream", "M"),
+]);
+assert.equal(mixedPre.subtotal, 4499 + 3999);
+assert.equal(mixedPre.ship, 1200);
+
+assert.match(worker, /Pre-order \/ local \(Allen\) lines must never be sent to Printful/);
+assert.match(worker, /sendPreorderOwnerNotice/);
+assert.match(worker, /ship separately in about 2–3 weeks/);
+
 console.log("checkout rules ok");

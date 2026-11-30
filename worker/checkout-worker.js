@@ -260,7 +260,6 @@ async function handleStripeWebhook(request, env) {
   const session = event.data && event.data.object;
   if (!session || !session.id) return jsonResponse({ error: "Bad payload" }, 400);
   if (session.payment_status !== "paid") return jsonResponse({ received: true, ignored: "not paid yet" });
-  if (!env.PRINTFUL_API_TOKEN) return jsonResponse({ error: "Printful not configured" }, 503); // Stripe retries
   const result = await createPrintfulOrder(session, event, env);
   if (result.error) {
     console.error("printful order failed", JSON.stringify(result));
@@ -271,11 +270,21 @@ async function handleStripeWebhook(request, env) {
     try {
       const onceKey = `confirm:${session.id}`;
       if (await claimOnce(onceKey)) {
-        const sent = await sendOrderConfirmation(env, session);
+        const sent = await sendOrderConfirmation(env, session, result.preorderLines || []);
         if (!sent) await forgetOnce(onceKey);
       }
     }
     catch (e) { console.error("order confirmation email failed", e && e.message || e); }
+    try {
+      if ((result.preorderLines || []).length) {
+        const noticeKey = `preorder-notice:${session.id}`;
+        if (await claimOnce(noticeKey)) {
+          const sent = await sendPreorderOwnerNotice(env, session, result.preorderLines);
+          if (!sent) await forgetOnce(noticeKey);
+        }
+      }
+    }
+    catch (e) { console.error("preorder owner email failed", e && e.message || e); }
   }
   return jsonResponse({ received: true, ...result });
 }
@@ -332,9 +341,13 @@ async function printful(env, method, path, body) {
 }
 
 /** Exported for local testing. */
-export async function buildPrintfulOrder(session, event, env, mapping) {
+export async function buildPrintfulOrder(session, event, env, mapping, catalog) {
   const lines = [];
   const unmapped = [];
+  const preorderLines = [];
+  const catalogById = Object.create(null);
+  const list = catalog && Array.isArray(catalog.products) ? catalog.products : (Array.isArray(catalog) ? catalog : []);
+  for (const p of list) { if (p && p.id) catalogById[p.id] = p; }
   for (let i = 0; i < 40; i++) {
     const raw = session.metadata && session.metadata[`i${i}`];
     if (!raw) break;
@@ -346,9 +359,15 @@ export async function buildPrintfulOrder(session, event, env, mapping) {
   }
   const items = [];
   for (const l of lines) {
+    const cat = catalogById[l.id];
     const prod = mapping.products && mapping.products[l.id];
-    const variantId = prod && prod.variants[`${l.colour}|${l.size}`];
-    const colourCfg = prod && prod.colours[l.colour];
+    // Pre-order / local (Allen) lines must never be sent to Printful.
+    if ((cat && cat.preorder) || (prod && prod.preorder)) {
+      preorderLines.push({ id: l.id, name: (cat && cat.name) || l.id, colour: l.colour, size: l.size, qty: l.qty, cents: l.cents });
+      continue;
+    }
+    const variantId = prod && prod.variants && prod.variants[`${l.colour}|${l.size}`];
+    const colourCfg = prod && prod.colours && prod.colours[l.colour];
     if (!variantId || !colourCfg) { unmapped.push(`${l.id} (${l.colour} / ${l.size}) x${l.qty}`); continue; }
     const tone = colourCfg.tone || "light";
     const files = (prod.placements || []).map((pl) => {
@@ -399,12 +418,32 @@ export async function buildPrintfulOrder(session, event, env, mapping) {
       custom_order_id: session.id.slice(-12),
     },
   };
-  return { order, confirm, live, unmapped, lines };
+  return { order, confirm, live, unmapped, lines, preorderLines };
 }
 
 async function createPrintfulOrder(session, event, env) {
-  const mapping = await (await fetch(`${SITE}/data/fulfillment.json`, { cf: { cacheTtl: 60 } })).json();
-  const { order, confirm, live, unmapped } = await buildPrintfulOrder(session, event, env, mapping);
+  if (!env.PRINTFUL_API_TOKEN) {
+    // Still allow pre-order-only checkouts to complete emails even if Printful is unset.
+    const catalog = await fetchCatalog(env);
+    const built = await buildPrintfulOrder(session, event, env, { products: {} }, catalog);
+    if (built.order.items.length) return { error: "Printful not configured" };
+    return { skipped: "no-printful-items", preorderOnly: built.preorderLines.length > 0, unmapped: built.unmapped, preorderLines: built.preorderLines, live: built.live };
+  }
+  const [mapping, catalog] = await Promise.all([
+    (await fetch(`${SITE}/data/fulfillment.json`, { cf: { cacheTtl: 60 } })).json(),
+    fetchCatalog(env),
+  ]);
+  const { order, confirm, live, unmapped, preorderLines } = await buildPrintfulOrder(session, event, env, mapping, catalog);
+
+  // Pre-order-only (or otherwise empty) carts must not depend on Printful being up.
+  if (!order.items.length) {
+    if (!unmapped.length) {
+      return { skipped: "no-printful-items", preorderOnly: preorderLines.length > 0, unmapped, preorderLines, live };
+    }
+    await notifyOwner(env, `Order needs manual fulfilment (${session.id})`,
+      `No cart lines could be mapped to Printful. Unmapped: ${unmapped.join(", ")}. Stripe session: ${session.id}`);
+    return { skipped: "no mappable items", unmapped, preorderLines };
+  }
 
   // Idempotency: Stripe can deliver the same event more than once.
   const existing = await printful(env, "GET", `/orders/@${encodeURIComponent(order.external_id)}`);
@@ -413,11 +452,6 @@ async function createPrintfulOrder(session, event, env) {
   }
   // Only a confirmed miss may create an order. A 5xx or network blip must not place a second one.
   if (existing.status !== 404) return { error: `Printful lookup ${existing.status || "failed"}` };
-  if (!order.items.length) {
-    await notifyOwner(env, `Order needs manual fulfilment (${session.id})`,
-      `No cart lines could be mapped to Printful. Unmapped: ${unmapped.join(", ")}. Stripe session: ${session.id}`);
-    return { skipped: "no mappable items", unmapped };
-  }
   const res = await printful(env, "POST", `/orders${confirm ? "?confirm=1" : ""}`, order);
   if (!res.ok) return { error: `Printful ${res.status}: ${res.data && (res.data.error && res.data.error.message || res.data.result) || "unknown"}` };
   const pfOrder = res.data.result;
@@ -427,7 +461,7 @@ async function createPrintfulOrder(session, event, env) {
       (unmapped.length ? `Unmapped lines to fulfil manually: ${unmapped.join(", ")}\n` : "") +
       `Review and confirm it in the Printful dashboard if it should be produced.\nStripe session: ${session.id}`);
   }
-  return { printfulOrderId: pfOrder.id, status: pfOrder.status, confirmed: confirm, live, unmapped };
+  return { printfulOrderId: pfOrder.id, status: pfOrder.status, confirmed: confirm, live, unmapped, preorderLines };
 }
 
 /* ------------------------------------------------------------------ */
@@ -465,7 +499,19 @@ async function handlePrintfulWebhook(request, env, path) {
 
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-async function sendOrderConfirmation(env, session) {
+
+async function fetchCatalog(env) {
+  try {
+    const res = await fetch(`${SITE}/data/products.json`, { cf: { cacheTtl: 60 } });
+    if (!res.ok) return { products: [] };
+    return await res.json();
+  } catch (e) {
+    console.error("catalog fetch for fulfilment failed", e && e.message || e);
+    return { products: [] };
+  }
+}
+
+async function sendOrderConfirmation(env, session, preorderLines = []) {
   const to = session.customer_details && session.customer_details.email;
   if (!to) return false;
   const ref = formatOrderRef(await sha256Hex(session.id));
@@ -503,12 +549,27 @@ async function sendOrderConfirmation(env, session) {
   const total = session.amount_total || 0;
   const first = ((session.customer_details && session.customer_details.name) || "").split(" ")[0] || "there";
   const itemLines = items.map((x) => `${x.quantity} × ${x.name} — ${cad(x.amount)}`);
+  const preKeys = new Set((preorderLines || []).map((l) => `${l.id}|${l.colour}|${l.size}`));
+  let otherCount = 0;
+  for (let i = 0; i < 40; i++) {
+    const raw = session.metadata && session.metadata[`i${i}`];
+    if (!raw) break;
+    const [id, colour, size] = raw.split("|");
+    if (!preKeys.has(`${id}|${colour}|${size}`)) otherCount++;
+  }
+  const preorderNote = (preorderLines && preorderLines.length)
+    ? ("\nThe following pre-order items are made locally in Nova Scotia and will ship separately in about 2–3 weeks:\n" +
+      preorderLines.map((l) => `• ${l.qty} × ${l.name} (${l.colour} / ${l.size})`).join("\n") + "\n")
+    : "";
+  const trackNote = (preorderLines && preorderLines.length)
+    ? (otherCount ? "We'll email you tracking information when your other items ship. Pre-order items ship separately.\n" : "We'll be in touch when your pre-order ships.\n")
+    : "We'll email you tracking information when your order ships.\n";
   const subject = `Thanks for your NS Strong order ${ref}`;
   const testNote = session.livemode === false ? "\nThis was a test (sandbox) order. No real payment was captured.\n" : "";
   const text = `Hi ${first},\n\nThank you for your order with NS Strong Clothing Co.\n\nOrder number: ${ref}\n\n${itemLines.join("\n")}\n` +
     `Shipping: ${cad(shipping)}\n` + (tax ? `Tax: ${cad(tax)}\n` : "") + `Total: ${cad(total)} CAD\n` +
-    testNote +
-    `\nWe'll email you tracking information when your order ships.\n\nQuestions? Just reply to this email or write to hello@nsstrongclothing.ca.\n\nThanks for supporting NS Strong!\nNS Strong Clothing Co.\nLower Sackville, Nova Scotia, Canada\nhttps://nsstrongclothing.ca`;
+    testNote + preorderNote +
+    `\n${trackNote}\nQuestions? Just reply to this email or write to hello@nsstrongclothing.ca.\n\nThanks for supporting NS Strong!\nNS Strong Clothing Co.\nLower Sackville, Nova Scotia, Canada\nhttps://nsstrongclothing.ca`;
   const rows = items.map((x) => `<tr><td style="padding:6px 0">${esc(String(x.quantity))} × ${esc(x.name)}</td><td style="padding:6px 0;text-align:right">${esc(cad(x.amount))}</td></tr>`).join("");
   const html = `<div style="font-family:Inter,Arial,sans-serif;color:#0b2545;max-width:560px">
 <h2 style="font-family:'Barlow Condensed',Arial,sans-serif;letter-spacing:.5px">Thank you for your order</h2>
@@ -520,7 +581,8 @@ ${tax ? `<tr><td style="padding:6px 0;color:#5b6b7b">Tax</td><td style="padding:
 <tr><td style="padding:8px 0;font-weight:700">Total</td><td style="padding:8px 0;text-align:right;font-weight:700">${esc(cad(total))} CAD</td></tr>
 </table>
 ${session.livemode === false ? "<p><em>This was a test (sandbox) order. No real payment was captured.</em></p>" : ""}
-<p>We'll email you tracking information when your order ships.</p>
+${preorderNote ? `<p>${esc(preorderNote).replace(/\n/g, "<br>")}</p>` : ""}
+<p>${esc(trackNote.trim())}</p>
 <p>Questions? Just reply to this email or write to <a href="mailto:hello@nsstrongclothing.ca">hello@nsstrongclothing.ca</a>.</p>
 <p>Thanks for supporting NS Strong!<br>NS Strong Clothing Co.<br>Lower Sackville, Nova Scotia, Canada</p></div>`;
   return sendEmail(env, { to, subject, text, html });
@@ -546,6 +608,27 @@ ${track ? `<p><a href="${esc(track)}" style="background:#c8102e;color:#fff;paddi
 <p>Questions? Just reply to this email or write to <a href="mailto:hello@nsstrongclothing.ca">hello@nsstrongclothing.ca</a>.</p>
 <p>Thanks for supporting NS Strong!<br>NS Strong Clothing Co.<br>Lower Sackville, Nova Scotia, Canada</p></div>`;
   return sendEmail(env, { to, subject, text, html });
+}
+
+
+async function sendPreorderOwnerNotice(env, session, preorderLines) {
+  const ref = formatOrderRef(await sha256Hex(session.id));
+  const sd = (session.collected_information && session.collected_information.shipping_details) || session.shipping_details || {};
+  const addr = sd.address || {};
+  const cd = session.customer_details || {};
+  const itemList = (preorderLines || []).map((l) => `${l.qty} × ${l.name} — ${l.colour} / ${l.size}`).join("\n");
+  const address = [
+    sd.name || cd.name || "",
+    addr.line1 || "",
+    addr.line2 || "",
+    [addr.city, addr.state, addr.postal_code].filter(Boolean).join(" "),
+    addr.country || "CA",
+    cd.email ? `Email: ${cd.email}` : "",
+    cd.phone ? `Phone: ${cd.phone}` : "",
+  ].filter((x) => String(x).trim()).join("\n");
+  const subject = `Pre-order to fulfil through Allen Apparel (${ref})`;
+  const text = `A paid order includes pre-order items to fulfil through Allen Apparel.\n\nOrder ${ref}\nStripe session: ${session.id}\n\nItems:\n${itemList}\n\nShip to:\n${address}\n`;
+  return notifyOwner(env, subject, text);
 }
 
 async function notifyOwner(env, subject, text) {

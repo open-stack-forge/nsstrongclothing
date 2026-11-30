@@ -484,6 +484,374 @@
       "inStock": true,
       "featured": false,
       "paymentLink": ""
+    },
+    {
+      "id": "fundy-tide-long-sleeve",
+      "name": "Fundy Tide Long Sleeve",
+      "category": "Tees",
+      "price": 54.99,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL"
+      ],
+      "colours": [
+        {
+          "name": "White",
+          "hex": "#ffffff",
+          "image": "assets/img/products/fundy-tide-long-sleeve-white.webp",
+          "sizes": [
+            "S",
+            "M",
+            "L",
+            "XL"
+          ]
+        },
+        {
+          "name": "Atlantic Navy",
+          "hex": "#0b2545",
+          "image": "assets/img/products/fundy-tide-long-sleeve-white.webp"
+        }
+      ],
+      "images": [
+        "assets/img/products/fundy-tide-long-sleeve-white.webp"
+      ],
+      "description": "A typographic long sleeve for the highest tides in the world: BAY OF FUNDY arched over a tide-chart of wave bands, 16 m, and HIGHEST TIDES / NOVA SCOTIA underneath. Soft cotton jersey, regular fit. Soft Cream is not offered on this long-sleeve blank in Canada, so the light colourway is White.",
+      "details": [
+        "Soft 100% cotton jersey (Bella+Canvas 3501)",
+        "Unisex regular fit",
+        "Printed front tide-chart graphic"
+      ],
+      "inStock": true,
+      "featured": true,
+      "paymentLink": ""
+    },
+    {
+      "id": "cabot-trail-crewneck",
+      "name": "Cabot Trail Crewneck",
+      "category": "Sweatshirts",
+      "price": 64.99,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL"
+      ],
+      "colours": [
+        {
+          "name": "Heather Grey",
+          "hex": "#cececc",
+          "image": "assets/img/products/cabot-trail-crewneck-heather-grey.webp"
+        },
+        {
+          "name": "Sage",
+          "hex": "#7e8560",
+          "image": "assets/img/products/cabot-trail-crewneck-heather-grey.webp",
+          "sizes": [
+            "S",
+            "M",
+            "L",
+            "XL"
+          ]
+        }
+      ],
+      "images": [
+        "assets/img/products/cabot-trail-crewneck-heather-grey.webp"
+      ],
+      "description": "A midweight crewneck with an original winding-road loop and spruce ticks, and the words CABOT TRAIL / CAPE BRETON. A stylized highland drive — not a map of the province.",
+      "details": [
+        "Midweight fleece (Gildan 18000)",
+        "Classic fit",
+        "Large printed front trail graphic"
+      ],
+      "inStock": true,
+      "featured": false,
+      "paymentLink": ""
+    },
+    {
+      "id": "kitchen-party-tee",
+      "name": "Kitchen Party Tee",
+      "category": "Tees",
+      "price": 39.99,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL"
+      ],
+      "colours": [
+        {
+          "name": "Soft Cream",
+          "hex": "#e7d4c0",
+          "image": "assets/img/products/kitchen-party-tee-soft-cream.webp"
+        },
+        {
+          "name": "Atlantic Navy",
+          "hex": "#0b2545",
+          "image": "assets/img/products/kitchen-party-tee-soft-cream.webp"
+        }
+      ],
+      "images": [
+        "assets/img/products/kitchen-party-tee-soft-cream.webp"
+      ],
+      "description": "Come on in, stay late. A community-hall typographic tee with KITCHEN PARTY lettering, a fiddle, spoons and a kettle — the kind of night that runs long in a Nova Scotia kitchen.",
+      "details": [
+        "Soft 100% cotton jersey (Bella+Canvas 3001)",
+        "Unisex fit",
+        "Printed front typographic graphic"
+      ],
+      "inStock": true,
+      "featured": true,
+      "paymentLink": ""
+    },
+    {
+      "id": "saturday-ice-tee",
+      "name": "Saturday Ice Tee",
+      "category": "Tees",
+      "price": 39.99,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL"
+      ],
+      "colours": [
+        {
+          "name": "White",
+          "hex": "#ffffff",
+          "image": "assets/img/products/saturday-ice-tee-white.webp"
+        },
+        {
+          "name": "Atlantic Navy",
+          "hex": "#0b2545",
+          "image": "assets/img/products/saturday-ice-tee-white.webp"
+        },
+        {
+          "name": "Heather Grey",
+          "hex": "#cececc",
+          "image": "assets/img/products/saturday-ice-tee-white.webp"
+        }
+      ],
+      "images": [
+        "assets/img/products/saturday-ice-tee-white.webp"
+      ],
+      "description": "An overhead diagram of a community rink, with SATURDAY ICE across centre ice and NOVA SCOTIA underneath. For pond hockey, early practices and the Saturday morning skate — no team marks, just the ice.",
+      "details": [
+        "Soft 100% cotton jersey (Bella+Canvas 3001)",
+        "Unisex fit",
+        "Printed front rink graphic"
+      ],
+      "inStock": true,
+      "featured": false,
+      "paymentLink": ""
+    },
+    {
+      "id": "sable-island-horses-tee",
+      "name": "Sable Island Horses Tee",
+      "category": "Tees",
+      "price": 42.99,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL"
+      ],
+      "colours": [
+        {
+          "name": "Soft Cream",
+          "hex": "#e7d4c0",
+          "image": "assets/img/products/sable-island-horses-tee-soft-cream.webp"
+        },
+        {
+          "name": "Atlantic Navy",
+          "hex": "#0b2545",
+          "image": "assets/img/products/sable-island-horses-tee-soft-cream.webp"
+        }
+      ],
+      "images": [
+        "assets/img/products/sable-island-horses-tee-soft-cream.webp"
+      ],
+      "description": "Two wild horses mid-stride on a Sable Island dune, in an original navy illustration, with SABLE ISLAND and NOVA SCOTIA underneath. A place name and an original drawing — not a park logo.",
+      "details": [
+        "Soft 100% cotton jersey (Bella+Canvas 3001)",
+        "Unisex fit",
+        "Printed front illustration"
+      ],
+      "inStock": true,
+      "featured": true,
+      "paymentLink": ""
+    },
+    {
+      "id": "fog-bank-windbreaker",
+      "name": "Fog Bank Windbreaker",
+      "category": "Outerwear",
+      "price": 109.99,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL"
+      ],
+      "colours": [
+        {
+          "name": "Atlantic Navy",
+          "hex": "#0b2545",
+          "image": "assets/img/products/fog-bank-windbreaker-atlantic-navy.webp"
+        },
+        {
+          "name": "Black",
+          "hex": "#171717",
+          "image": "assets/img/products/fog-bank-windbreaker-atlantic-navy.webp"
+        }
+      ],
+      "images": [
+        "assets/img/products/fog-bank-windbreaker-atlantic-navy.webp"
+      ],
+      "description": "A lightweight zip-up windbreaker with BORN IN THE FOG printed large on the back — not across the zipper — and NOVA SCOTIA underneath. Water-resistant and ready for a raw coastal morning.",
+      "details": [
+        "Lightweight water-resistant windbreaker (Independent Trading Co. EXP54LWZ)",
+        "Large back print (the design is not printed across the zipper)",
+        "Unisex fit, zip front, elastic cuffs"
+      ],
+      "shipsFrom": "US",
+      "shippingNote": "This item is designed in Nova Scotia and printed and shipped from the United States, not Canada. It ships separately from any other items in your order. Because it crosses the border, you may owe Canadian duties, GST/HST and/or carrier brokerage fees when it is delivered. These are charged by the carrier or customs, not by us, and are not included in your order total. Allow up to about two weeks for delivery.",
+      "inStock": true,
+      "featured": false,
+      "paymentLink": ""
+    },
+    {
+      "id": "valley-harvest-tee",
+      "name": "Valley Harvest Tee",
+      "category": "Tees",
+      "price": 44.99,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL"
+      ],
+      "colours": [
+        {
+          "name": "Ivory",
+          "hex": "#f3efe6",
+          "image": "assets/img/products/valley-harvest-tee-ivory.webp"
+        }
+      ],
+      "images": [
+        "assets/img/products/valley-harvest-tee-ivory.webp"
+      ],
+      "description": "A heavyweight garment-dyed tee with a botanical lockup of an apple, blossoms and leaves, and the words ANNAPOLIS VALLEY / GROWN HERE. Printed locally in Dartmouth on a Comfort Colors blank.",
+      "details": [
+        "Heavyweight garment-dyed cotton (Comfort Colors 1717)",
+        "Relaxed fit",
+        "Front print, made locally in Nova Scotia",
+        "Pre-order: ships in about 2–3 weeks"
+      ],
+      "inStock": true,
+      "featured": false,
+      "preorder": true,
+      "paymentLink": ""
+    },
+    {
+      "id": "etoile-dacadie-hoodie",
+      "name": "Étoile d’Acadie Hoodie",
+      "category": "Hoodies",
+      "price": 94.99,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL"
+      ],
+      "colours": [
+        {
+          "name": "Atlantic Navy",
+          "hex": "#0b2545",
+          "image": "assets/img/products/etoile-dacadie-hoodie-atlantic-navy.webp"
+        }
+      ],
+      "images": [
+        "assets/img/products/etoile-dacadie-hoodie-atlantic-navy.webp"
+      ],
+      "description": "A premium heavyweight pullover with an original eight-pointed gold star and the words ÉTOILE D’ACADIE / NOUVELLE-ÉCOSSE. An original lockup — not the Acadian flag. Printed locally in Dartmouth.",
+      "details": [
+        "Premium heavyweight hoodie (Allen Apparel style 777)",
+        "Chest print, made locally in Nova Scotia",
+        "Pre-order: ships in about 2–3 weeks"
+      ],
+      "inStock": true,
+      "featured": false,
+      "preorder": true,
+      "paymentLink": ""
+    },
+    {
+      "id": "ciad-mile-failte-toque",
+      "name": "Ciad Mìle Fàilte Toque",
+      "category": "Hats",
+      "price": 32.99,
+      "sizes": [
+        "One Size"
+      ],
+      "colours": [
+        {
+          "name": "Atlantic Navy",
+          "hex": "#0b2545",
+          "image": "assets/img/products/ciad-mile-failte-toque-atlantic-navy.webp"
+        }
+      ],
+      "images": [
+        "assets/img/products/ciad-mile-failte-toque-atlantic-navy.webp"
+      ],
+      "description": "An uncuffed knit toque embroidered with the Scottish Gaelic welcome CIAD MÌLE FÀILTE — a hundred thousand welcomes — in an original lockup. Made locally in Dartmouth. (Cape Breton Gaelic uses this spelling, not the Irish Céad Míle Fáilte.)",
+      "details": [
+        "Classic uncuffed toque (Sportsman SP08)",
+        "Front embroidery, made locally in Nova Scotia",
+        "One size fits most",
+        "Pre-order: ships in about 2–3 weeks"
+      ],
+      "inStock": true,
+      "featured": false,
+      "preorder": true,
+      "paymentLink": ""
+    },
+    {
+      "id": "citadel-star-cap",
+      "name": "Citadel Star Cap",
+      "category": "Hats",
+      "price": 44.99,
+      "sizes": [
+        "One Size"
+      ],
+      "colours": [
+        {
+          "name": "Atlantic Navy",
+          "hex": "#0b2545",
+          "image": "assets/img/products/citadel-star-cap-atlantic-navy.webp"
+        }
+      ],
+      "images": [
+        "assets/img/products/citadel-star-cap-atlantic-navy.webp"
+      ],
+      "description": "A chino cap embroidered with an original geometric star-fort plan, CITADEL HILL and HALIFAX. Inspired by star-fort architecture — not an official historic-site logo. Embroidered locally in Dartmouth.",
+      "details": [
+        "Premium chino cap (Allen Apparel 6J770M)",
+        "Front embroidery, made locally in Nova Scotia",
+        "Adjustable strap",
+        "Pre-order: ships in about 2–3 weeks"
+      ],
+      "inStock": true,
+      "featured": false,
+      "preorder": true,
+      "paymentLink": ""
     }
   ]
 }

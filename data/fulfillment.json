@@ -590,6 +590,314 @@
         "Harbour Blue|XL": 19969,
         "Harbour Blue|2XL": 19986
       }
+    },
+    "fundy-tide-long-sleeve": {
+      "printful_product_id": 356,
+      "printful_product": "Unisex Long Sleeve Tee | Bella + Canvas 3501",
+      "options": [],
+      "placements": [
+        {
+          "type": "front",
+          "art": {
+            "dark": "https://nsstrongclothing.ca/assets/print/designs/fundy-tide-dark.png",
+            "light": "https://nsstrongclothing.ca/assets/print/designs/fundy-tide-light.png"
+          },
+          "position": {
+            "area_width": 1800,
+            "area_height": 2400,
+            "width": 1500,
+            "height": 1650,
+            "top": 160,
+            "left": 150
+          }
+        }
+      ],
+      "colours": {
+        "White": {
+          "printful_colour": "White",
+          "tone": "light"
+        },
+        "Atlantic Navy": {
+          "printful_colour": "Navy",
+          "tone": "dark"
+        }
+      },
+      "variants": {
+        "Atlantic Navy|S": 10124,
+        "Atlantic Navy|M": 10125,
+        "Atlantic Navy|L": 10126,
+        "Atlantic Navy|XL": 10127,
+        "Atlantic Navy|2XL": 10128,
+        "White|S": 10142,
+        "White|M": 10143,
+        "White|L": 10144,
+        "White|XL": 10145
+      }
+    },
+    "cabot-trail-crewneck": {
+      "printful_product_id": 145,
+      "printful_product": "Unisex Crew Neck Sweatshirt | Gildan 18000",
+      "options": [],
+      "placements": [
+        {
+          "type": "front",
+          "art": {
+            "dark": "https://nsstrongclothing.ca/assets/print/designs/cabot-trail-dark.png",
+            "light": "https://nsstrongclothing.ca/assets/print/designs/cabot-trail-light.png"
+          },
+          "position": {
+            "area_width": 1800,
+            "area_height": 2400,
+            "width": 1500,
+            "height": 1650,
+            "top": 160,
+            "left": 150
+          }
+        }
+      ],
+      "colours": {
+        "Heather Grey": {
+          "printful_colour": "Sport Grey",
+          "tone": "light"
+        },
+        "Sage": {
+          "printful_colour": "Military Green",
+          "tone": "dark"
+        }
+      },
+      "variants": {
+        "Heather Grey|S": 5514,
+        "Heather Grey|M": 5515,
+        "Heather Grey|L": 5516,
+        "Heather Grey|XL": 5517,
+        "Heather Grey|2XL": 5518,
+        "Sage|S": 13005,
+        "Sage|M": 13006,
+        "Sage|L": 13007,
+        "Sage|XL": 13008
+      }
+    },
+    "kitchen-party-tee": {
+      "printful_product_id": 71,
+      "printful_product": "Unisex Staple T-Shirt | Bella + Canvas 3001",
+      "options": [],
+      "placements": [
+        {
+          "type": "front",
+          "art": {
+            "dark": "https://nsstrongclothing.ca/assets/print/designs/kitchen-party-dark.png",
+            "light": "https://nsstrongclothing.ca/assets/print/designs/kitchen-party-light.png"
+          },
+          "position": {
+            "area_width": 1800,
+            "area_height": 2400,
+            "width": 1500,
+            "height": 1650,
+            "top": 160,
+            "left": 150
+          }
+        }
+      ],
+      "colours": {
+        "Soft Cream": {
+          "printful_colour": "Soft Cream",
+          "tone": "light"
+        },
+        "Atlantic Navy": {
+          "printful_colour": "Navy",
+          "tone": "dark"
+        }
+      },
+      "variants": {
+        "Soft Cream|S": 4151,
+        "Soft Cream|M": 4152,
+        "Soft Cream|L": 4153,
+        "Soft Cream|XL": 4154,
+        "Soft Cream|2XL": 4155,
+        "Atlantic Navy|S": 4111,
+        "Atlantic Navy|M": 4112,
+        "Atlantic Navy|L": 4113,
+        "Atlantic Navy|XL": 4114,
+        "Atlantic Navy|2XL": 4115
+      }
+    },
+    "saturday-ice-tee": {
+      "printful_product_id": 71,
+      "printful_product": "Unisex Staple T-Shirt | Bella + Canvas 3001",
+      "options": [],
+      "placements": [
+        {
+          "type": "front",
+          "art": {
+            "dark": "https://nsstrongclothing.ca/assets/print/designs/saturday-ice-dark.png",
+            "light": "https://nsstrongclothing.ca/assets/print/designs/saturday-ice-light.png"
+          },
+          "position": {
+            "area_width": 1800,
+            "area_height": 2400,
+            "width": 1500,
+            "height": 1650,
+            "top": 160,
+            "left": 150
+          }
+        }
+      ],
+      "colours": {
+        "White": {
+          "printful_colour": "White",
+          "tone": "light"
+        },
+        "Atlantic Navy": {
+          "printful_colour": "Navy",
+          "tone": "dark"
+        },
+        "Heather Grey": {
+          "printful_colour": "Athletic Heather",
+          "tone": "light"
+        }
+      },
+      "variants": {
+        "White|S": 4011,
+        "White|M": 4012,
+        "White|L": 4013,
+        "White|XL": 4014,
+        "White|2XL": 4015,
+        "Atlantic Navy|S": 4111,
+        "Atlantic Navy|M": 4112,
+        "Atlantic Navy|L": 4113,
+        "Atlantic Navy|XL": 4114,
+        "Atlantic Navy|2XL": 4115,
+        "Heather Grey|S": 6948,
+        "Heather Grey|M": 6949,
+        "Heather Grey|L": 6950,
+        "Heather Grey|XL": 6951,
+        "Heather Grey|2XL": 6952
+      }
+    },
+    "sable-island-horses-tee": {
+      "printful_product_id": 71,
+      "printful_product": "Unisex Staple T-Shirt | Bella + Canvas 3001",
+      "options": [],
+      "placements": [
+        {
+          "type": "front",
+          "art": {
+            "dark": "https://nsstrongclothing.ca/assets/print/designs/sable-island-dark.png",
+            "light": "https://nsstrongclothing.ca/assets/print/designs/sable-island-light.png"
+          },
+          "position": {
+            "area_width": 1800,
+            "area_height": 2400,
+            "width": 1500,
+            "height": 1650,
+            "top": 160,
+            "left": 150
+          }
+        }
+      ],
+      "colours": {
+        "Soft Cream": {
+          "printful_colour": "Soft Cream",
+          "tone": "light"
+        },
+        "Atlantic Navy": {
+          "printful_colour": "Navy",
+          "tone": "dark"
+        }
+      },
+      "variants": {
+        "Soft Cream|S": 4151,
+        "Soft Cream|M": 4152,
+        "Soft Cream|L": 4153,
+        "Soft Cream|XL": 4154,
+        "Soft Cream|2XL": 4155,
+        "Atlantic Navy|S": 4111,
+        "Atlantic Navy|M": 4112,
+        "Atlantic Navy|L": 4113,
+        "Atlantic Navy|XL": 4114,
+        "Atlantic Navy|2XL": 4115
+      }
+    },
+    "fog-bank-windbreaker": {
+      "printful_product_id": 629,
+      "printful_product": "Unisex Lightweight Zip Up Windbreaker | Independent Trading Co. EXP54LWZ",
+      "ships_from": "US",
+      "options": [],
+      "placements": [
+        {
+          "type": "back",
+          "art": {
+            "dark": "https://nsstrongclothing.ca/assets/print/designs/fog-bank-dark.png",
+            "light": "https://nsstrongclothing.ca/assets/print/designs/fog-bank-light.png"
+          },
+          "position": {
+            "area_width": 2325,
+            "area_height": 2925,
+            "width": 2000,
+            "height": 2000,
+            "top": 360,
+            "left": 162
+          }
+        }
+      ],
+      "colours": {
+        "Atlantic Navy": {
+          "printful_colour": "Classic Navy",
+          "tone": "dark"
+        },
+        "Black": {
+          "printful_colour": "Black",
+          "tone": "dark"
+        }
+      },
+      "variants": {
+        "Atlantic Navy|S": 15939,
+        "Atlantic Navy|M": 15940,
+        "Atlantic Navy|L": 15941,
+        "Atlantic Navy|XL": 15942,
+        "Atlantic Navy|2XL": 15943,
+        "Black|S": 15918,
+        "Black|M": 15919,
+        "Black|L": 15920,
+        "Black|XL": 15921,
+        "Black|2XL": 15922
+      }
+    },
+    "valley-harvest-tee": {
+      "preorder": true,
+      "provider": "allen",
+      "printful_product": "Allen Apparel Comfort Colors 1717 (Dartmouth)",
+      "options": [],
+      "placements": [],
+      "colours": {},
+      "variants": {}
+    },
+    "etoile-dacadie-hoodie": {
+      "preorder": true,
+      "provider": "allen",
+      "printful_product": "Allen Apparel premium heavyweight hoodie 777 (Dartmouth)",
+      "options": [],
+      "placements": [],
+      "colours": {},
+      "variants": {}
+    },
+    "ciad-mile-failte-toque": {
+      "preorder": true,
+      "provider": "allen",
+      "printful_product": "Allen Apparel Sportsman SP08 toque (Dartmouth)",
+      "options": [],
+      "placements": [],
+      "colours": {},
+      "variants": {}
+    },
+    "citadel-star-cap": {
+      "preorder": true,
+      "provider": "allen",
+      "printful_product": "Allen Apparel Premium Chino Cap 6J770M (Dartmouth)",
+      "options": [],
+      "placements": [],
+      "colours": {},
+      "variants": {}
     }
   },
   "unmapped": {},

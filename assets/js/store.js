@@ -26,13 +26,14 @@
   function productUrl(p) { return "/products/" + encodeURIComponent(p.id) + "/"; }
   function thumb(u) { return /^assets\/img\/products\/.*\.webp$/.test(u) ? u.replace(/\.webp$/, "-480.webp") : ""; }
   function originPerk(p) {
+    if (p.preorder) return "📍 Made locally in Nova Scotia (pre-order, ships in about 2–3 weeks)";
     return p.shipsFrom === "US"
       ? "🚚 Designed in Nova Scotia, printed in the US (duties, GST/HST or brokerage may apply)"
       : "🚚 Designed in Nova Scotia, printed in Canada";
   }
   function ctaLabel(p) { return !p.inStock ? "Sold out" : (p.preorder ? "Pre-order" : "Add to cart"); }
   function preorderNotice(p) {
-    return (p.preorder && p.inStock) ? '<p class="notice"><strong>Pre-order.</strong> This item is made in a small local run and ships after production, usually within 5–10 business days. Any extra time will be noted here.</p>' : "";
+    return (p.preorder && p.inStock) ? '<p class="notice"><strong>Pre-order.</strong> Made locally in Nova Scotia; ships in about 2–3 weeks.</p>' : "";
   }
   function findProduct(list, id) { id = canonId(id); for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
   function colourOf(p, name) { for (var i = 0; i < (p.colours || []).length; i++) if (p.colours[i].name === name) return p.colours[i]; return null; }
@@ -114,6 +115,7 @@
         '<a href="' + href + '" aria-label="View ' + esc(x.p.name) + '"><img src="' + esc(src) + '" alt="" width="72" height="72" loading="lazy" decoding="async"></a>' +
         '<div><a class="line-title" href="' + href + '">' + esc(x.p.name) + '</a>' +
         '<div class="line-meta">' + esc(x.line.colour) + ' / ' + esc(x.line.size) + '</div>' +
+        (x.p.preorder ? '<div class="line-meta">Pre-order: made locally in Nova Scotia; ships in about 2–3 weeks.</div>' : "") +
         (x.p.shipsFrom === "US" ? '<div class="line-meta">Ships from the US. Duties, GST/HST or brokerage may apply on delivery.</div>' : "") +
         (problem ? '<div class="line-meta">' + esc(problem) + '</div>' : "") +
         '<div class="qty" style="margin-top:.4rem"><button type="button" data-act="dec" aria-label="Decrease quantity">−</button>' +
