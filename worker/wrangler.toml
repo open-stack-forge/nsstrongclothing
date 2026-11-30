@@ -7,7 +7,7 @@ workers_dev = false
 routes = [{ pattern = "checkout.nsstrongclothing.ca", custom_domain = true }]
 
 [vars]
-PRINTFUL_AUTO_CONFIRM = "false"   # set "true" only after Calvin approves going live
+PRINTFUL_AUTO_CONFIRM = "true"    # live paid orders go straight to print; test-mode Stripe events stay drafts
 EMAIL_ENABLED = "true"            # emails only send once the RESEND_API_KEY secret exists
 EMAIL_FROM = "NS Strong Clothing <orders@nsstrongclothing.ca>"
 OWNER_EMAIL = "hello@nsstrongclothing.ca"
