@@ -1,5 +1,5 @@
 {
-  "_readme": "Edit this file to manage the store. Prices are in CAD. Set inStock to false to show 'Sold out'. paymentLink is optional: a Stripe Payment Link URL used when checkout mode is 'payment_link'. Remove 'sample': true once a product is real.",
+  "_readme": "Edit this file to manage the store. Prices are in CAD. Set inStock to false to show 'Sold out'. paymentLink is optional: a Stripe Payment Link URL used when checkout mode is 'payment_link'.",
   "products": [
     {
       "id": "schooner-strong-tee",
@@ -41,7 +41,6 @@
       ],
       "inStock": true,
       "featured": true,
-      "sample": true,
       "paymentLink": ""
     },
     {
@@ -79,7 +78,6 @@
       ],
       "inStock": true,
       "featured": true,
-      "sample": true,
       "paymentLink": ""
     },
     {
@@ -123,7 +121,6 @@
       ],
       "inStock": true,
       "featured": true,
-      "sample": true,
       "paymentLink": ""
     },
     {
@@ -157,7 +154,6 @@
       ],
       "inStock": true,
       "featured": false,
-      "sample": true,
       "paymentLink": ""
     },
     {
@@ -194,7 +190,6 @@
       ],
       "inStock": false,
       "featured": false,
-      "sample": true,
       "paymentLink": ""
     },
     {
@@ -234,7 +229,6 @@
       ],
       "inStock": true,
       "featured": false,
-      "sample": true,
       "paymentLink": ""
     },
     {
@@ -268,7 +262,6 @@
       ],
       "inStock": true,
       "featured": false,
-      "sample": true,
       "paymentLink": ""
     },
     {
@@ -303,7 +296,6 @@
       ],
       "inStock": true,
       "featured": false,
-      "sample": true,
       "paymentLink": ""
     },
     {
@@ -334,7 +326,6 @@
       ],
       "inStock": true,
       "featured": false,
-      "sample": true,
       "paymentLink": ""
     },
     {
@@ -363,7 +354,6 @@
       ],
       "inStock": true,
       "featured": false,
-      "sample": true,
       "paymentLink": "",
       "shippingClass": "sticker"
     },
@@ -406,7 +396,6 @@
       ],
       "inStock": true,
       "featured": false,
-      "sample": true,
       "paymentLink": ""
     },
     {
@@ -438,7 +427,6 @@
       ],
       "inStock": true,
       "featured": false,
-      "sample": true,
       "paymentLink": ""
     },
     {
@@ -495,7 +483,6 @@
       "shippingNote": "This item is designed in Nova Scotia and printed and shipped from the United States, not Canada. It ships separately from any other items in your order. Because it crosses the border, you may owe Canadian duties, GST/HST and/or carrier brokerage fees when it is delivered. These are charged by the carrier or customs, not by us, and are not included in your order total. Allow up to about two weeks for delivery.",
       "inStock": true,
       "featured": false,
-      "sample": true,
       "paymentLink": ""
     }
   ]

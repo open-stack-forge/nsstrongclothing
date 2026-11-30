@@ -30,10 +30,7 @@
       ? "🚚 Designed in Nova Scotia, printed in the US (duties, GST/HST or brokerage may apply)"
       : "🚚 Designed in Nova Scotia, printed in Canada";
   }
-  function preorderNotice(p) {
-    return (p.sample && p.inStock) ? '<p class="notice"><strong>Pre-order.</strong> This item is listed for preview and will ship after launch.</p>' : "";
-  }
-  function ctaLabel(p) { return !p.inStock ? "Sold out" : (p.sample ? "Pre-order" : "Add to cart"); }
+  function ctaLabel(p) { return p.inStock ? "Add to cart" : "Sold out"; }
   function findProduct(list, id) { id = canonId(id); for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
   function colourOf(p, name) { for (var i = 0; i < (p.colours || []).length; i++) if (p.colours[i].name === name) return p.colours[i]; return null; }
   function imageFor(p, colourName) { var c = colourOf(p, colourName); return abs((c && c.image) || (p.images && p.images[0]) || ""); }
@@ -259,7 +256,6 @@
   function cardHTML(p) {
     var badges = "";
     if (!p.inStock) badges += '<span class="badge badge-out">Sold out</span>';
-    if (p.sample && p.inStock) badges += '<span class="badge badge-preorder">Pre-order</span>';
     var dots = (p.colours || []).map(function (c) { return '<span class="swatch-dot" style="background:' + esc(c.hex) + '" title="' + esc(c.name) + '"></span>'; }).join("");
     var t = thumb(p.images[0]), srcset = t ? ' srcset="' + esc(abs(t)) + ' 480w, ' + esc(abs(p.images[0])) + ' 900w" sizes="(max-width:600px) 50vw, 300px"' : "";
     return '<a class="card" href="' + productUrl(p) + '">' +
@@ -317,7 +313,6 @@
         '<div class="pdp-media"><img id="pdp-img" src="' + esc(heroSrc) + '"' + heroSet + ' alt="' + esc(p.name + " in " + c0) + '" width="900" height="900" fetchpriority="high"></div>' +
         '<div><div class="card-cat">' + esc(p.category) + '</div><h1>' + esc(p.name) + '</h1>' +
         '<div class="price">' + money(p.price) + ' <span class="small">CAD</span></div>' +
-        preorderNotice(p) +
         '<p>' + esc(p.description) + '</p>' +
         (p.shipsFrom === "US" && p.shippingNote ? '<p class="notice"><strong>Designed in Nova Scotia, printed in the US.</strong> ' + esc(p.shippingNote) + '</p>' : "") +
         '<form id="add-form" novalidate>' +

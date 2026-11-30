@@ -138,11 +138,9 @@ def purl(p):
     return "/products/%s/" % p["id"]
 
 def availability(p):
-    """Out of stock wins; sample products are PreOrder until the flags come off at launch."""
+    """Out of stock wins; otherwise InStock."""
     if not p.get("inStock"):
         return "https://schema.org/OutOfStock"
-    if p.get("sample"):
-        return "https://schema.org/PreOrder"
     return "https://schema.org/InStock"
 
 def origin_perk(p):
@@ -150,23 +148,11 @@ def origin_perk(p):
         return "🚚 Designed in Nova Scotia, printed in the US (duties, GST/HST or brokerage may apply)"
     return "🚚 Designed in Nova Scotia, printed in Canada"
 
-def preorder_notice(p):
-    if p.get("sample") and p.get("inStock"):
-        return '<p class="notice"><strong>Pre-order.</strong> This item is listed for preview and will ship after launch.</p>'
-    return ""
-
 def cta_label(p):
-    if not p.get("inStock"):
-        return "Sold out"
-    if p.get("sample"):
-        return "Pre-order"
-    return "Add to cart"
+    return "Add to cart" if p.get("inStock") else "Sold out"
 
 def card_badges(p):
-    badges = '<span class="badge badge-out">Sold out</span>' if not p.get("inStock") else ""
-    if p.get("sample") and p.get("inStock"):
-        badges += '<span class="badge badge-preorder">Pre-order</span>'
-    return badges
+    return '<span class="badge badge-out">Sold out</span>' if not p.get("inStock") else ""
 
 def card(p):
     badges = card_badges(p)
@@ -195,7 +181,6 @@ def pdp_html(p):
     return ('<div class="pdp-media"><img id="pdp-img" src="%s"%s alt="%s" width="900" height="900" fetchpriority="high"></div>' % (esc(img), srcset, esc(p["name"] + " in " + c0)) +
             '<div><div class="card-cat">%s</div><h1>%s</h1>' % (esc(p["category"]), esc(p["name"])) +
             '<div class="price">%s <span class="small">CAD</span></div>' % money(p["price"]) +
-            preorder_notice(p) +
             '<p>%s</p>' % esc(p["description"]) +
             ('<p class="notice"><strong>Designed in Nova Scotia, printed in the US.</strong> %s</p>' % esc(p["shippingNote"]) if us and p.get("shippingNote") else "") +
             '<form id="add-form" novalidate>' +
@@ -401,7 +386,7 @@ def build():
                 '<a href="shop.html">View all products →</a></div><div class="grid">%s</div></div></section>' % "".join(card(q) for q in related(p, products)))
         head_extra = ('<meta property="product:price:amount" content="%.2f">\n<meta property="product:price:currency" content="CAD">\n'
                       '<meta property="product:availability" content="%s">\n<meta property="product:condition" content="new">\n'
-                      '<link rel="preload" as="image" href="/%s" imagesrcset="/%s 480w, /%s 900w" imagesizes="(max-width:820px) 100vw, 50vw" fetchpriority="high">\n') % (p["price"], {"https://schema.org/OutOfStock": "out of stock", "https://schema.org/PreOrder": "preorder", "https://schema.org/InStock": "in stock"}[availability(p)], esc(c0img), esc(thumb(c0img) or c0img), esc(c0img))
+                      '<link rel="preload" as="image" href="/%s" imagesrcset="/%s 480w, /%s 900w" imagesizes="(max-width:820px) 100vw, 50vw" fetchpriority="high">\n') % (p["price"], {"https://schema.org/OutOfStock": "out of stock", "https://schema.org/InStock": "in stock"}[availability(p)], esc(c0img), esc(thumb(c0img) or c0img), esc(c0img))
         html = render({"title": title, "description": desc}, body, url, "shop", head_extra, ld(product_ld(p, url)), og=og, og_type="product")
         html = absolutize(html)
         d = os.path.join(outdir, p["id"]); os.makedirs(d, exist_ok=True); keep.add(p["id"])

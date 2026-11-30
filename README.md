@@ -39,13 +39,11 @@ Static storefront for **nsstrongclothing.ca**, hosted free on **GitHub Pages** (
    - `images` — first image is used on product cards
    - `inStock` — `false` shows "Sold out"
    - `featured` — `true` shows it on the home page
-   - `sample` — **delete this line (or set false) for real products** (it shows a "Sample" badge)
    - `paymentLink` / `paymentLinks` — only for checkout Option A (below)
 3. Put product photos in `assets/img/products/` (square JPG/WebP, ~1200×1200, under ~300 KB).
 4. Commit. GitHub Pages republishes in about a minute. No build step is needed for product changes.
 5. Optional, for SEO: run `python3 tools/build_pages.py` so `sitemap.xml` lists the new product.
 
-> The six products shipped now are **samples with placeholder art**. Replace them with real products and photos before launch.
 
 ## Set up checkout (Stripe)
 
